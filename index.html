@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JALIA TIK 🇹🇿 — Kamili</title>
+  <title>JALIA TIK 🇹🇿 + TRUST AI — Kamili</title>
   <style>
     :root {
       --tt-black: #000000;
@@ -249,11 +249,6 @@
       cursor: pointer;
       flex-shrink: 0;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-    }
-
-    .top-search-btn:hover {
-      border-color: var(--tt-cyan);
-      background: rgba(30, 41, 59, 0.96);
     }
 
     .stories-strip {
@@ -599,6 +594,38 @@
       background: linear-gradient(135deg, var(--tt-teal-dark), var(--tt-teal));
       color: var(--tt-white);
       border-color: var(--tt-teal);
+    }
+
+    .photo-composer-card {
+      margin: 0 12px 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--tt-white);
+      border: 1px solid #99f6e4;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .photo-progress-wrap {
+      width: 100%;
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: #e2e8f0;
+      overflow: hidden;
+      display: none;
+    }
+
+    .photo-progress-wrap.active {
+      display: block;
+    }
+
+    .photo-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--tt-teal), var(--tt-emerald));
+      transition: width 0.16s ease;
     }
 
     .grid-3 {
@@ -1601,6 +1628,21 @@
         <button type="button" class="tag-pill" onclick="pickTag('#Music', this)">#Music</button>
         <button type="button" class="tag-pill" onclick="pickTag('#TrustAI', this)">#TrustAI</button>
       </div>
+
+      <div class="photo-composer-card">
+        <div style="font-weight:800;font-size:14px;color:#0f172a;">📸 Posti Picha Mpya (TRUST AI + Upload Status)</div>
+        <input type="file" id="photo-file-input" accept="image/*" class="field-in" style="padding:7px;" />
+        <input type="text" id="photo-caption-input" class="field-in" placeholder="Andika maelezo ya picha..." />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="btn-coral" id="photo-post-btn" onclick="handlePostPhoto()">📤 Posti Picha</button>
+        </div>
+        <div class="photo-progress-wrap" id="photo-progress-wrap">
+          <div class="photo-progress-bar" id="photo-progress-bar"></div>
+        </div>
+        <div id="photo-upload-status" style="font-size:12.5px;font-weight:700;color:#0f766e;">Chagua picha (chini ya 3 MB) kuanza.</div>
+        <div id="photo-posts-list"></div>
+      </div>
+
       <div class="grid-3" id="discover-grid"></div>
     </section>
 
@@ -1849,6 +1891,16 @@
     </div>
 
     <!-- PUBLISH VIDEO MODAL -->
+    <div id="pub-upload-box" style="display:none;flex-direction:column;gap:6px;">
+  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#4f46e5;">
+    <span id="pub-upload-status">Inapakia video...</span>
+    <span id="pub-upload-percent">0%</span>
+  </div>
+  <div style="width:100%;height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+    <div id="pub-upload-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#7c3aed,#fe2c55);transition:width 0.18s ease;"></div>
+  </div>
+</div>
+
     <div id="publish-modal" class="modal-wrap">
       <div class="modal-box">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1929,10 +1981,29 @@
   <script>
     const DB_KEY = "jalia_tik_full_data_v2";
     const LEGACY_DB_KEY = "jalia_tik_ultimate_v1";
+    const PHOTO_POSTS_KEY = "jalia_photo_posts";
     const IDB_NAME = "JaliaTikUltimateDB";
     const IDB_VERSION = 2;
     const STORE_AUDIO = "audioStore";
     const STORE_MEDIA = "mediaStore";
+
+    const BANNED_WORDS = [
+      "mjinga", "mpumbavu", "pumbavu", "kuma", "mkundu", "shenzi",
+      "bwege", "takataka", "nitakuua", "kukuua", "scam", "tapeli", "phishing"
+    ];
+
+    function checkTrustClient(text) {
+      const clean = String(text || "").trim();
+      const lower = clean.toLowerCase();
+      const reasons = [];
+      for (const w of BANNED_WORDS) {
+        if (lower.includes(w)) reasons.push(`Neno lisiloruhusiwa: "${w}"`);
+      }
+      if (/https?:\/\/\S+/i.test(clean)) {
+        reasons.push("Viungo vya nje vinahitaji ukaguzi wa usalama");
+      }
+      return { ok: reasons.length === 0, reasons };
+    }
 
     function escHtml(str) {
       return String(str ?? "")
@@ -2273,6 +2344,129 @@
       if (screen === "camera") enableCamera();
       if (screen === "inbox") renderInbox();
       if (screen === "profile") renderProfile();
+    }
+
+    /* PHOTO POSTING WITH PROGRESS & LOCALSTORAGE */
+    async function handlePostPhoto() {
+      const btn = document.getElementById("photo-post-btn");
+      if (btn) btn.disabled = true;
+      await postPhotoWithStatus(
+        "photo-file-input",
+        "photo-caption-input",
+        "photo-upload-status",
+        "photo-posts-list",
+        "photo-progress-wrap",
+        "photo-progress-bar"
+      );
+      if (btn) btn.disabled = false;
+    }
+
+    async function postPhotoWithStatus(fileInputId, captionInputId, statusElId, listElId, progWrapId, progBarId) {
+      const fileInput = document.getElementById(fileInputId);
+      const captionInput = document.getElementById(captionInputId);
+      const statusEl = document.getElementById(statusElId);
+      const progWrap = document.getElementById(progWrapId);
+      const progBar = document.getElementById(progBarId);
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+      const caption = captionInput ? captionInput.value.trim() : "";
+
+      if (!file) {
+        if (statusEl) statusEl.textContent = "Chagua picha kwanza kabla ya kupost.";
+        showToast("Chagua picha kwanza.");
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        if (statusEl) statusEl.textContent = "Faili ulilochagua si picha.";
+        showToast("Chagua faili la picha.");
+        return;
+      }
+
+      if (file.size > 3 * 1024 * 1024) {
+        if (statusEl) statusEl.textContent = "Picha ni kubwa sana (tumia chini ya 3 MB).";
+        showToast("Picha izidi 3 MB.");
+        return;
+      }
+
+      const trustCheck = checkTrustClient(caption);
+      if (!trustCheck.ok) {
+        if (statusEl) statusEl.textContent = "TRUST AI imezuia maelezo: " + trustCheck.reasons[0];
+        showToast("Maelezo yamezuiwa na TRUST AI.");
+        return;
+      }
+
+      if (progWrap) progWrap.classList.add("active");
+      if (progBar) progBar.style.width = "10%";
+      if (statusEl) statusEl.textContent = "Inapakia picha... 10%";
+
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onprogress = (ev) => {
+            if (ev.lengthComputable) {
+              const pct = Math.min(90, Math.max(10, Math.round((ev.loaded / ev.total) * 90)));
+              if (progBar) progBar.style.width = pct + "%";
+              if (statusEl) statusEl.textContent = `Inapakia picha... ${pct}%`;
+            }
+          };
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Imeshindwa kusoma picha."));
+          reader.readAsDataURL(file);
+        });
+
+        const savedPosts = JSON.parse(localStorage.getItem(PHOTO_POSTS_KEY) || "[]");
+        savedPosts.unshift({
+          id: "photo_" + Date.now(),
+          author: state.profile.handle || "@trust.music.baby",
+          image: dataUrl,
+          caption: caption || "Picha mpya ya JALIA TIK 🇹🇿",
+          createdAt: new Date().toLocaleTimeString()
+        });
+
+        localStorage.setItem(PHOTO_POSTS_KEY, JSON.stringify(savedPosts));
+        if (progBar) progBar.style.width = "100%";
+        if (statusEl) statusEl.textContent = "Picha imepakiwa na kuhifadhiwa ✓";
+        if (captionInput) captionInput.value = "";
+        if (fileInput) fileInput.value = "";
+
+        renderSavedPhotos(listElId);
+        showToast("Picha imepakiwa na kuhifadhiwa ✓");
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = "Imeshindwa kuhifadhi picha (huenda storage imejaa): " + err.message;
+        }
+        showToast("Imeshindwa kuhifadhi picha.");
+      } finally {
+        setTimeout(() => {
+          if (progWrap) progWrap.classList.remove("active");
+          if (progBar) progBar.style.width = "0%";
+        }, 1200);
+      }
+    }
+
+    function renderSavedPhotos(listElId) {
+      const box = document.getElementById(listElId);
+      if (!box) return;
+      let posts = [];
+      try {
+        posts = JSON.parse(localStorage.getItem(PHOTO_POSTS_KEY) || "[]");
+      } catch {
+        posts = [];
+      }
+      if (!posts.length) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = posts
+        .map(
+          (p) =>
+            `<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">
+              <div style="font-size:11.5px;font-weight:700;color:#0f766e;margin-bottom:4px;">${escHtml(p.author || "@trust.music.baby")} • ${escHtml(p.createdAt || "")}</div>
+              <img src="${escHtml(p.image)}" alt="" style="width:100%;max-height:320px;object-fit:cover;border-radius:10px;display:block;" />
+              <div style="font-size:13px;color:#0f172a;margin-top:6px;">${escHtml(p.caption)}</div>
+            </div>`
+        )
+        .join("");
     }
 
     /* STORIES */
@@ -2759,6 +2953,11 @@
       const inp = document.getElementById("comment-sheet-input");
       const txt = inp?.value.trim();
       if (!txt || !state.activeCommentId) return;
+      const check = checkTrustClient(txt);
+      if (!check.ok) {
+        showToast("TRUST AI imezuia: " + check.reasons[0]);
+        return;
+      }
       const vid = state.videos.find((v) => v.id === state.activeCommentId);
       if (!vid) return;
       vid.comments = vid.comments || [];
@@ -2843,6 +3042,7 @@
     }
 
     function renderDiscover() {
+      renderSavedPhotos("photo-posts-list");
       const searchInp = document.getElementById("discover-search");
       const q = (searchInp?.value || "").trim().toLowerCase();
       const grid = document.getElementById("discover-grid");
@@ -3210,6 +3410,11 @@
     async function publishNewVideo() {
       const cap = document.getElementById("pub-cap-input")?.value.trim() || "Video mpya kwenye JALIA TIK 🇹🇿";
       const tags = document.getElementById("pub-tag-input")?.value.trim() || "#JaliaTik #Tanzania";
+      const check = checkTrustClient(`${cap} ${tags}`);
+      if (!check.ok) {
+        showToast("TRUST AI imezuia: " + check.reasons[0]);
+        return;
+      }
       const chosen = state.sounds.find((s) => s.id === state.selectedSoundId);
       const palette = [["#f59e0b", "#b45309"], ["#0d9488", "#115e59"], ["#7c3aed", "#4c1d95"], ["#ff2d55", "#9f1239"]];
       const pair = palette[state.videos.length % palette.length];
@@ -3323,6 +3528,11 @@
       const inp = document.getElementById("dm-input");
       const txt = inp?.value.trim();
       if (!txt) return;
+      const check = checkTrustClient(txt);
+      if (!check.ok) {
+        showToast("TRUST AI imezuia: " + check.reasons[0]);
+        return;
+      }
       state.dms.push({ fromMe: true, text: txt });
       inp.value = "";
       persistState();
@@ -3347,6 +3557,7 @@
     function resetAllAppData() {
       localStorage.removeItem(DB_KEY);
       localStorage.removeItem(LEGACY_DB_KEY);
+      localStorage.removeItem(PHOTO_POSTS_KEY);
       state = freshState();
       persistState();
       renderStoriesStrip();
@@ -3582,6 +3793,7 @@
       renderStoriesStrip();
       renderFeed();
       renderDiscover();
+      renderSavedPhotos("photo-posts-list");
       renderInbox();
       renderProfile();
     });
