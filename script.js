@@ -1,3 +1,33 @@
+async function syncVideosFromServer() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/videos`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.videos) && data.videos.length) {
+      const localById = new Map(state.videos.map((v) => [v.id, v]));
+      const merged = data.videos.map((sv) => {
+        const existing = localById.get(sv.id);
+        return {
+          ...sv,
+          mediaId: existing?.mediaId || null,
+          videoUrl: sv.videoUrl || existing?.videoUrl || "",
+          poster: sv.poster || existing?.poster || INITIAL_VIDEOS[0].poster
+        };
+      });
+      INITIAL_VIDEOS.forEach((iv) => {
+        if (!merged.some((m) => m.id === iv.id)) merged.push(iv);
+      });
+      state.videos = merged;
+      persistState();
+      renderFeed();
+      renderDiscover();
+      renderProfileGrid();
+    }
+  } catch (e) {
+    console.warn("Sync videos error:", e);
+  }
+}
+
 const API_BASE_URL = "https://jalia-tik.pmboy3986.workers.dev";
 const UPLOAD_VIDEO_ENDPOINT = `${API_BASE_URL}/api/videos/upload`;
 
