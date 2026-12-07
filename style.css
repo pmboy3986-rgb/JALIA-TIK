@@ -65,7 +65,7 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
+  min-height: 100dvh;
   background: radial-gradient(circle at top, #111b30 0%, var(--tt-black) 70%);
   color: var(--text-dark);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -80,6 +80,7 @@ textarea {
 }
 
 button {
+  touch-action: manipulation;
   transition: transform 0.14s ease, opacity 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -260,6 +261,13 @@ textarea:focus-visible {
   background: linear-gradient(90deg, var(--tt-cyan), var(--tt-gold));
 }
 
+.home-top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .user-chip {
   font-size: 11px;
   font-weight: 700;
@@ -273,6 +281,28 @@ textarea:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.top-search-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(16, 24, 39, 0.84);
+  backdrop-filter: blur(6px);
+  color: var(--tt-white);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.top-search-btn:hover {
+  border-color: var(--tt-cyan);
+  background: rgba(30, 41, 59, 0.96);
 }
 
 /* STORIES STRIP */
@@ -570,7 +600,7 @@ textarea:focus-visible {
 }
 
 /* ============================================================================
-   2. DISCOVER (TEAL + HASHTAGS + GRID)
+   2. DISCOVER (TEAL + HASHTAGS + PHOTO COMPOSER + GRID)
 ============================================================================ */
 #screen-discover {
   background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 45%);
@@ -636,6 +666,38 @@ textarea:focus-visible {
   background: linear-gradient(135deg, var(--tt-teal-dark), var(--tt-teal));
   color: var(--tt-white);
   border-color: var(--tt-teal);
+}
+
+.photo-composer-card {
+  margin: 0 12px 12px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: var(--tt-white);
+  border: 1px solid #99f6e4;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.photo-progress-wrap {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: #e2e8f0;
+  overflow: hidden;
+  display: none;
+}
+
+.photo-progress-wrap.active {
+  display: block;
+}
+
+.photo-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--tt-teal), var(--tt-emerald));
+  transition: width 0.16s ease;
 }
 
 .grid-3 {
@@ -1175,6 +1237,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   box-shadow: 0 6px 18px rgba(124, 58, 237, 0.25);
 }
 
@@ -1266,7 +1329,7 @@ textarea:focus-visible {
 }
 
 /* ============================================================================
-   STORY VIEWER, DRAWERS, MODALS, SOUND CARDS & TOAST
+   STORY VIEWER, DRAWERS, MODALS, SHARE SHEET, SOUND CARDS & TOAST
 ============================================================================ */
 .story-viewer-modal {
   display: none;
@@ -1274,7 +1337,7 @@ textarea:focus-visible {
   inset: 0;
   background: var(--tt-black);
   color: var(--tt-white);
-  z-index: 88;
+  z-index: 90;
   flex-direction: column;
   justify-content: space-between;
   padding: 16px;
@@ -1340,6 +1403,72 @@ textarea:focus-visible {
 
 .sheet-bottom.open {
   bottom: 0;
+}
+
+.share-sheet-box {
+  height: auto;
+  max-height: 78dvh;
+}
+
+.share-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 8px;
+  padding: 4px 0 8px;
+}
+
+.share-option-btn {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #0f172a;
+  padding: 4px;
+}
+
+.share-option-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+
+.share-option-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  color: #1e293b;
+}
+
+.share-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.share-row-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .sheet-scroll {
@@ -1630,4 +1759,10 @@ textarea:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+.btn-coral:disabled,
+.btn-coral.uploading {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
 }
