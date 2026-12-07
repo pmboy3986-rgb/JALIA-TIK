@@ -1914,6 +1914,8 @@ function shareMyProfile() {
 window.addEventListener("DOMContentLoaded", () => {
   ensureCameraStatusElement();
   syncSoundLabels();
+    syncVideosFromServer();
+
   renderStoriesStrip();
   renderFeed();
   renderDiscover();
