@@ -1,3 +1,6 @@
+const API_BASE_URL = "https://jalia-tik.pmboy3986.workers.dev";
+const UPLOAD_VIDEO_ENDPOINT = `${API_BASE_URL}/api/videos/upload`;
+
 https://jalia-tik.pmboy3986.workers.dev/
 function uploadVideoToServer(formData, onProgress) {
   return new Promise((resolve, reject) => {
