@@ -1,5 +1,124 @@
-const API_BASE_URL = "https://your-api-domain.com"; // Badilisha na URL ya server yako
-const UPLOAD_VIDEO_ENDPOINT = `${API_BASE_URL}/api/videos/upload`;
+const API_BASE_URL = "https://your-api-domain.com"; // Weka URL halisi ya server yako
+const UPLOAD_VIDEO_ENDPOINT = `${API_BASE_URL}/api/videos/upload`; // Badilisha kama path yako ni tofauti
+function uploadVideoToServer(formData, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", UPLOAD_VIDEO_ENDPOINT, true);
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && typeof onProgress === "function") {
+        const pct = Math.round((event.loaded / event.total) * 100);
+        onProgress(pct);
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const data = JSON.parse(xhr.responseText || "{}");
+          resolve(data);
+        } catch {
+          resolve({});
+        }
+      } else {
+        reject(new Error(`Server imerudisha status ${xhr.status}`));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error("Imeshindwa kuwasiliana na server"));
+    xhr.send(formData);
+  });
+}
+
+async function publishNewVideo() {
+  if (isPublishingVideo) return;
+  if (!needLogin("kuchapisha video")) return;
+
+  isPublishingVideo = true;
+  setPublishProgress(5, "Inaandaa video...");
+
+  const cap = document.getElementById("pub-cap-input")?.value.trim() || "Video mpya kwenye JALIA TIK 🇹🇿";
+  const tags = document.getElementById("pub-tag-input")?.value.trim() || "#JaliaTik #Tanzania";
+  const chosen = state.sounds.find((s) => s.id === state.selectedSoundId);
+  const palette = [
+    ["#f59e0b", "#b45309"],
+    ["#0d9488", "#115e59"],
+    ["#7c3aed", "#4c1d95"],
+    ["#ff2d55", "#9f1239"]
+  ];
+  const pair = palette[state.videos.length % palette.length];
+  const mediaId = recordedVideoBlob ? "vidm_" + Date.now() : null;
+
+  try {
+    let serverVideo = null;
+
+    if (recordedVideoBlob) {
+      const formData = new FormData();
+      formData.append("video", recordedVideoBlob, `jalia_${Date.now()}.webm`);
+      formData.append("handle", state.profile.handle);
+      formData.append("caption", cap);
+      formData.append("tags", tags);
+      formData.append("sound", chosen ? chosen.title : "JALIA Original Sound");
+      if (chosen?.id) formData.append("soundId", chosen.id);
+
+      setPublishProgress(10, "Inapakia video kwenye server...");
+      const res = await uploadVideoToServer(formData, (pct) => {
+        const mapped = 10 + Math.round((pct / 100) * 75);
+        setPublishProgress(mapped, `Inapakia video... ${pct}%`);
+      });
+
+      serverVideo = res?.video || res?.data || null;
+      if (mediaId) {
+        await idbPut(STORE_MEDIA, mediaId, recordedVideoBlob);
+      }
+    }
+
+    setPublishProgress(90, "Inasasisha feed na wasifu...");
+    state.videos.unshift({
+      id: serverVideo?.id || "vid_" + Date.now(),
+      handle: serverVideo?.handle || state.profile.handle,
+      soundId: chosen ? chosen.id : null,
+      sound: serverVideo?.sound || (chosen ? chosen.title : "JALIA Original Sound"),
+      caption: serverVideo?.caption || cap,
+      tags: serverVideo?.tags || tags,
+      views: serverVideo?.views ?? 1,
+      likes: serverVideo?.likes ?? 0,
+      pinned: false,
+      createdAt: Date.now(),
+      mediaId,
+      videoUrl: serverVideo?.videoUrl || recordedVideoUrl,
+      poster: serverVideo?.poster || svgPoster("JALIA TIK", pair[0], pair[1]),
+      comments: []
+    });
+
+    state.profile.coins = (Number(state.profile.coins) || 0) + 15;
+    state.inbox.unshift({
+      icon: "🎬",
+      bg: "#fef3c7",
+      title: "Video imechapishwa (+15 Coins)",
+      desc: `${state.profile.handle} ameweka: "${cap}"`
+    });
+
+    recordedVideoUrl = null;
+    recordedVideoBlob = null;
+    persistState();
+
+    setPublishProgress(100, "Imepakiwa kwenye server!");
+    await new Promise((r) => setTimeout(r, 350));
+
+    isPublishingVideo = false;
+    resetPublishProgressUI();
+    document.getElementById("publish-modal")?.classList.remove("open");
+    showToast("Video imepakiwa kikamilifu! (+15 Coins)");
+    switchScreen("home");
+  } catch (err) {
+    console.warn("Server upload error:", err);
+    isPublishingVideo = false;
+    resetPublishProgressUI();
+    showToast(err?.message || "Imeshindwa kupakia video kwenye server.");
+  }
+}
+
 
 /* ============================================================================
    JALIA TIK - FULL DATA ENGINE (script.js)
