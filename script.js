@@ -184,6 +184,10 @@ let filterIdx = 0;
 // Audio playback
 let activeAudio = null;
 let activeAudioId = null;
+let activeAudioUrl = null;
+
+// Publish upload state
+let isPublishingVideo = false;
 
 const FILTERS = [
   { name: "Normal", css: "none" },
@@ -267,8 +271,12 @@ async function idbDelete(storeName, id) {
 }
 
 async function resolveVideoSrc(vid) {
-  if (vid.videoUrl) return vid.videoUrl;
+  if (vid.videoUrl && !vid.videoUrl.startsWith("blob:")) return vid.videoUrl;
   if (vid.mediaId) {
+    if (vid.videoUrl && vid.videoUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(vid.videoUrl);
+      vid.videoUrl = "";
+    }
     const blob = await idbGet(STORE_MEDIA, vid.mediaId);
     if (blob) {
       const url = URL.createObjectURL(blob);
@@ -276,12 +284,16 @@ async function resolveVideoSrc(vid) {
       return url;
     }
   }
-  return "";
+  return vid.videoUrl || "";
 }
 
 async function resolveStoryMediaSrc(st) {
-  if (st.mediaUrl) return st.mediaUrl;
+  if (st.mediaUrl && !st.mediaUrl.startsWith("blob:")) return st.mediaUrl;
   if (st.mediaId) {
+    if (st.mediaUrl && st.mediaUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(st.mediaUrl);
+      st.mediaUrl = "";
+    }
     const blob = await idbGet(STORE_MEDIA, st.mediaId);
     if (blob) {
       const url = URL.createObjectURL(blob);
@@ -289,7 +301,7 @@ async function resolveStoryMediaSrc(st) {
       return url;
     }
   }
-  return "";
+  return st.mediaUrl || "";
 }
 
 /* ============================================================================
@@ -315,6 +327,10 @@ function stopPlayingAudio() {
   if (activeAudio) {
     activeAudio.pause();
     activeAudio = null;
+  }
+  if (activeAudioUrl) {
+    URL.revokeObjectURL(activeAudioUrl);
+    activeAudioUrl = null;
   }
   activeAudioId = null;
 }
@@ -343,12 +359,11 @@ async function playSoundById(soundId, fallbackLabel) {
   const a = new Audio(url);
   activeAudio = a;
   activeAudioId = soundId;
+  activeAudioUrl = url;
   a.play().catch(() => {});
   a.onended = () => {
-    URL.revokeObjectURL(url);
     if (activeAudioId === soundId) {
-      activeAudio = null;
-      activeAudioId = null;
+      stopPlayingAudio();
     }
   };
   showToast(`Inacheza: ${fallbackLabel || "Sauti yako"}`);
@@ -866,6 +881,9 @@ function makeGridTile(vid) {
 async function deleteVideoById(vidId) {
   const vid = state.videos.find((v) => v.id === vidId);
   if (!vid) return;
+  if (vid.videoUrl && vid.videoUrl.startsWith("blob:")) {
+    URL.revokeObjectURL(vid.videoUrl);
+  }
   if (vid.mediaId) {
     await idbDelete(STORE_MEDIA, vid.mediaId);
   }
@@ -1211,6 +1229,7 @@ function renderSoundLibrary() {
     delB.style.color = "#b91c1c";
     delB.textContent = "✕";
     delB.onclick = async () => {
+      if (activeAudioId === s.id) stopPlayingAudio();
       await idbDelete(STORE_AUDIO, s.id);
       state.sounds = state.sounds.filter((x) => x.id !== s.id);
       if (state.selectedSoundId === s.id) state.selectedSoundId = null;
@@ -1243,10 +1262,49 @@ function syncSoundLabels() {
 }
 
 /* ============================================================================
-   11. PUBLISH VIDEO
+   11. PUBLISH VIDEO & UPLOAD PROGRESS
 ============================================================================ */
+function setPublishProgress(percent, statusText) {
+  const box = document.getElementById("pub-upload-box");
+  const bar = document.getElementById("pub-upload-bar");
+  const pct = document.getElementById("pub-upload-percent");
+  const st = document.getElementById("pub-upload-status");
+  const btn = document.getElementById("pub-submit-btn");
+
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  if (box) box.style.display = "flex";
+  if (bar) bar.style.width = `${clamped}%`;
+  if (pct) pct.textContent = `${clamped}%`;
+  if (st && statusText) st.textContent = statusText;
+  if (btn) {
+    btn.disabled = isPublishingVideo;
+    btn.classList.toggle("uploading", isPublishingVideo);
+    if (isPublishingVideo) btn.textContent = `Inapakia (${clamped}%)...`;
+  }
+}
+
+function resetPublishProgressUI() {
+  isPublishingVideo = false;
+  const box = document.getElementById("pub-upload-box");
+  const bar = document.getElementById("pub-upload-bar");
+  const pct = document.getElementById("pub-upload-percent");
+  const st = document.getElementById("pub-upload-status");
+  const btn = document.getElementById("pub-submit-btn");
+
+  if (box) box.style.display = "none";
+  if (bar) bar.style.width = "0%";
+  if (pct) pct.textContent = "0%";
+  if (st) st.textContent = "Inapakia video...";
+  if (btn) {
+    btn.disabled = false;
+    btn.classList.remove("uploading");
+    btn.textContent = "Publish";
+  }
+}
+
 function openPublishModal(url, info) {
   if (!needLogin("kuchapisha video")) return;
+  resetPublishProgressUI();
   recordedVideoUrl = url || recordedVideoUrl;
   syncSoundLabels();
   if (info) {
@@ -1257,10 +1315,21 @@ function openPublishModal(url, info) {
 }
 
 function closePublishModal() {
+  if (isPublishingVideo) {
+    showToast("Subiri video imalize kupakiwa kwanza.");
+    return;
+  }
+  resetPublishProgressUI();
   document.getElementById("publish-modal")?.classList.remove("open");
 }
 
 async function publishNewVideo() {
+  if (isPublishingVideo) return;
+  if (!needLogin("kuchapisha video")) return;
+
+  isPublishingVideo = true;
+  setPublishProgress(15, "Inaandaa video...");
+
   const cap = document.getElementById("pub-cap-input")?.value.trim() || "Video mpya kwenye JALIA TIK 🇹🇿";
   const tags = document.getElementById("pub-tag-input")?.value.trim() || "#JaliaTik #Tanzania";
   const chosen = state.sounds.find((s) => s.id === state.selectedSoundId);
@@ -1273,41 +1342,56 @@ async function publishNewVideo() {
   const pair = palette[state.videos.length % palette.length];
   const mediaId = recordedVideoBlob ? "vidm_" + Date.now() : null;
 
-  if (mediaId && recordedVideoBlob) {
-    await idbPut(STORE_MEDIA, mediaId, recordedVideoBlob);
+  try {
+    if (mediaId && recordedVideoBlob) {
+      setPublishProgress(45, "Inahifadhi faili la video...");
+      await idbPut(STORE_MEDIA, mediaId, recordedVideoBlob);
+    }
+
+    setPublishProgress(78, "Inasasisha feed na wasifu...");
+    state.videos.unshift({
+      id: "vid_" + Date.now(),
+      handle: state.profile.handle,
+      soundId: chosen ? chosen.id : null,
+      sound: chosen ? chosen.title : "JALIA Original Sound",
+      caption: cap,
+      tags,
+      views: 1,
+      likes: 0,
+      pinned: false,
+      createdAt: Date.now(),
+      mediaId,
+      videoUrl: recordedVideoUrl,
+      poster: svgPoster("JALIA TIK", pair[0], pair[1]),
+      comments: []
+    });
+
+    state.profile.coins = (Number(state.profile.coins) || 0) + 15;
+    state.inbox.unshift({
+      icon: "🎬",
+      bg: "#fef3c7",
+      title: "Video imechapishwa (+15 Coins)",
+      desc: `${state.profile.handle} ameweka: "${cap}"`
+    });
+
+    recordedVideoUrl = null;
+    recordedVideoBlob = null;
+    persistState();
+
+    setPublishProgress(100, "Imepakiwa kikamilifu!");
+    await new Promise((r) => setTimeout(r, 350));
+
+    isPublishingVideo = false;
+    resetPublishProgressUI();
+    document.getElementById("publish-modal")?.classList.remove("open");
+    showToast("Video imechapishwa! (+15 Coins)");
+    switchScreen("home");
+  } catch (err) {
+    console.warn("Publish error:", err);
+    isPublishingVideo = false;
+    resetPublishProgressUI();
+    showToast("Imeshindwa kupakia video. Jaribu tena.");
   }
-
-  state.videos.unshift({
-    id: "vid_" + Date.now(),
-    handle: state.profile.handle,
-    soundId: chosen ? chosen.id : null,
-    sound: chosen ? chosen.title : "JALIA Original Sound",
-    caption: cap,
-    tags,
-    views: 1,
-    likes: 0,
-    pinned: false,
-    createdAt: Date.now(),
-    mediaId,
-    videoUrl: recordedVideoUrl,
-    poster: svgPoster("JALIA TIK", pair[0], pair[1]),
-    comments: []
-  });
-
-  state.profile.coins = (Number(state.profile.coins) || 0) + 15;
-  state.inbox.unshift({
-    icon: "🎬",
-    bg: "#fef3c7",
-    title: "Video imechapishwa (+15 Coins)",
-    desc: `${state.profile.handle} ameweka: "${cap}"`
-  });
-
-  recordedVideoUrl = null;
-  recordedVideoBlob = null;
-  persistState();
-  closePublishModal();
-  showToast("Video imechapishwa! (+15 Coins)");
-  switchScreen("home");
 }
 
 /* ============================================================================
@@ -1416,6 +1500,7 @@ function exportAppBackup() {
 }
 
 function resetAllAppData() {
+  stopPlayingAudio();
   localStorage.removeItem(DB_KEY);
   localStorage.removeItem(LEGACY_DB_KEY);
   state = freshState();
