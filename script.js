@@ -1,5 +1,4 @@
-const API_BASE_URL = "https://your-api-domain.com"; // Weka URL halisi ya server yako
-const UPLOAD_VIDEO_ENDPOINT = `${API_BASE_URL}/api/videos/upload`; // Badilisha kama path yako ni tofauti
+https://jalia-tik.pmboy3986.workers.dev/
 function uploadVideoToServer(formData, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
