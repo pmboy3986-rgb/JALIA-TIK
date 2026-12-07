@@ -1,6 +1,3 @@
 name = "jalia-tik"
+main = "worker.js"
 compatibility_date = "2026-04-01"
-
-[assets]
-directory = "./"
-binding = "ASSETS"
