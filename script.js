@@ -1,3 +1,6 @@
+const API_BASE_URL = "https://your-api-domain.com"; // Badilisha na URL ya server yako
+const UPLOAD_VIDEO_ENDPOINT = `${API_BASE_URL}/api/videos/upload`;
+
 /* ============================================================================
    JALIA TIK - FULL DATA ENGINE (script.js)
    Inaoana moja kwa moja na index.html + style.css
