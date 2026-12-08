@@ -1,3 +1,14 @@
 name = "jalia-tik"
 main = "worker.js"
 compatibility_date = "2026-04-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "trust-ai-database"
+database_id = "WEKA_DATABASE_ID_YAKO_HAPA"
+
+# Hiari: Ukifungua R2 bucket kwa ajili ya kuhifadhi mafaili ya video kabisa,
+# ondoa alama ya '#' kwenye mistari iliyo hapa chini na weka jina la bucket yako:
+# [[r2_buckets]]
+# binding = "VIDEOS_BUCKET"
+# bucket_name = "jalia-tik-videos"
