@@ -1,49 +1,13 @@
-const API_BASE_URL = "https://jalia-tik-api.yourdomain.workers.dev"; // Badilisha na URL halisi ya Worker yako
-const UPLOAD_VIDEO_ENDPOINT = `${API_BASE_URL}/api/videos/upload`;
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JALIA TIK 🇹🇿 + TRUST AI — Kamili</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>JALIA TIK 🇹🇿</title>
+  <link rel="stylesheet" href="style.css" />
   <style>
-    :root {
-      --tt-black: #000000;
-      --tt-dark: #070b14;
-      --tt-panel: #101827;
-      --tt-panel-2: #172235;
-      --tt-border: #263449;
-      --tt-white: #ffffff;
-      --tt-pink: #fe2c55;
-      --tt-coral: #ff2d55;
-      --tt-coral-dark: #e11d48;
-      --tt-cyan: #25f4ee;
-      --tt-gold: #f59e0b;
-      --tt-gold-soft: #fde047;
-      --tt-emerald: #10b981;
-      --tt-mint: #16d9a0;
-      --tt-teal: #0d9488;
-      --tt-teal-dark: #0f766e;
-      --tt-indigo: #4f46e5;
-      --tt-indigo-dark: #312e81;
-      --tt-purple: #7c3aed;
-      --text-dark: #0f172a;
-      --muted: #64748b;
-      --surface-light: #f8fafc;
-      --surface-border: #e5e7eb;
-      --shell-max-width: 540px;
-      --bottom-nav-height: 56px;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --radius-pill: 999px;
-      --shadow-shell: 0 0 45px rgba(0, 0, 0, 0.78);
-      --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.08);
-      --shadow-glow-pink: 0 6px 20px rgba(254, 44, 85, 0.35);
-    }
-
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -52,3761 +16,412 @@ const UPLOAD_VIDEO_ENDPOINT = `${API_BASE_URL}/api/videos/upload`;
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at top, #111b30 0%, var(--tt-black) 70%);
-      color: var(--text-dark);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100dvh;
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
-      -webkit-font-smoothing: antialiased;
     }
 
-    button, input, textarea {
-      font-family: inherit;
-    }
-
-    button {
-      transition: transform 0.14s ease, opacity 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    button:active {
-      transform: scale(0.96);
-    }
-
-    button:focus-visible, input:focus-visible, textarea:focus-visible {
-      outline: 2px solid var(--tt-mint);
-      outline-offset: 2px;
-    }
-
-    @keyframes discRotate {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes pulseRecord {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 45, 85, 0.7); }
-      50% { box-shadow: 0 0 0 12px rgba(255, 45, 85, 0); }
-    }
-
-    @keyframes floatGentle {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-
-    @keyframes storyRingGlow {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.18); }
-    }
-
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .app-shell {
+    #app {
       position: relative;
-      max-width: var(--shell-max-width);
       width: 100%;
+      max-width: 480px;
       height: 100dvh;
       margin: 0 auto;
-      background: var(--tt-white);
+      background: #0b0b0f;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: var(--shadow-shell);
     }
 
-    .screen {
-      display: none;
-      flex: 1;
-      min-height: 0;
-      flex-direction: column;
-      overflow-y: auto;
-      padding-bottom: calc(var(--bottom-nav-height) + 10px);
-      scrollbar-width: thin;
-      scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
-    }
-
-    .screen.active {
-      display: flex;
-      animation: fadeInUp 0.18s ease-out;
-    }
-
-    /* 1. HOME */
-    #screen-home.active {
-      padding-bottom: var(--bottom-nav-height);
-      overflow: hidden;
-      background: var(--tt-black);
-      color: var(--tt-white);
-    }
-
-    .home-top-chrome {
+    /* Top Header */
+    .top-bar {
       position: absolute;
-      top: 0;
+      top: env(safe-area-inset-top, 10px);
       left: 0;
       right: 0;
-      z-index: 12;
-      padding: 10px 12px;
-      background: linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0.88) 0%,
-        rgba(0, 0, 0, 0.45) 68%,
-        rgba(0, 0, 0, 0) 100%
-      );
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .home-nav-row {
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      padding: 10px 14px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
     }
 
-    .brand-mark {
-      font-size: 15px;
-      font-weight: 900;
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
       letter-spacing: 0.4px;
-      color: var(--tt-white);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-      white-space: nowrap;
-    }
-
-    .brand-mark span {
-      color: var(--tt-gold);
+      color: #fbbf24;
     }
 
     .feed-tabs {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(8px);
+      gap: 14px;
+      background: rgba(255,255,255,0.12);
       padding: 5px 12px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
     }
 
-    .feed-tab-btn {
+    .feed-tab {
       background: none;
       border: none;
-      color: rgba(255, 255, 255, 0.68);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 4px;
-      position: relative;
-      white-space: nowrap;
-    }
-
-    .feed-tab-btn.active {
-      color: var(--tt-white);
-    }
-
-    .feed-tab-btn.active::after {
-      content: "";
-      position: absolute;
-      left: 15%;
-      right: 15%;
-      bottom: -3px;
-      height: 2.5px;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(90deg, var(--tt-cyan), var(--tt-gold));
-    }
-
-    .home-top-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .user-chip {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #a7f3d0;
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      backdrop-filter: blur(6px);
-      padding: 4px 8px;
-      border-radius: var(--radius-pill);
-      max-width: 82px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .top-search-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(16, 24, 39, 0.84);
-      backdrop-filter: blur(6px);
-      color: var(--tt-white);
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-    }
-
-    .stories-strip {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 2px 4px;
-    }
-
-    .stories-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .story-bubble-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-      cursor: pointer;
-      background: none;
-      border: none;
-      padding: 0;
-      color: var(--tt-white);
-    }
-
-    .story-avatar-ring {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      padding: 2.5px;
-      background: linear-gradient(135deg, var(--tt-cyan), var(--tt-pink), var(--tt-gold));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      animation: storyRingGlow 2.8s ease-in-out infinite;
-    }
-
-    .story-avatar-ring.add-ring {
-      background: rgba(255, 255, 255, 0.25);
-      animation: none;
-    }
-
-    .story-avatar-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #18181b;
-      color: var(--tt-white);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 800;
-      overflow: hidden;
-    }
-
-    .story-plus-tag {
-      position: absolute;
-      right: -1px;
-      bottom: -1px;
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      background: var(--tt-cyan);
-      color: var(--tt-black);
-      font-size: 12px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid var(--tt-black);
-    }
-
-    .story-label {
-      font-size: 10.5px;
+      color: #bbb;
       font-weight: 600;
-      max-width: 58px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 13px;
+      cursor: pointer;
     }
 
-    .feed-container {
+    .feed-tab.active {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Feed Container */
+    .screen {
       flex: 1;
+      width: 100%;
       height: 100%;
-      overflow-y: scroll;
+      overflow-y: auto;
       scroll-snap-type: y mandatory;
-      scrollbar-width: none;
+      padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     }
 
-    .feed-container::-webkit-scrollbar {
+    .screen.hidden {
       display: none;
     }
 
-    .video-slide {
+    .video-card {
       position: relative;
       width: 100%;
-      height: 100%;
+      height: calc(100dvh - 60px);
       scroll-snap-align: start;
-      scroll-snap-stop: always;
-      background: #050811;
+      background: radial-gradient(circle at center, #3b2a14 0%, #09090d 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      user-select: none;
     }
 
-    .video-slide video, .video-slide img.poster-media {
+    .video-card video {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .video-gradient {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to top,
-        rgba(5, 8, 17, 0.95) 0%,
-        rgba(5, 8, 17, 0.14) 48%,
-        rgba(5, 8, 17, 0.58) 100%
-      );
-      pointer-events: none;
-    }
-
-    .video-meta {
+    .video-overlay-info {
       position: absolute;
       left: 14px;
-      right: 80px;
+      right: 76px;
       bottom: 18px;
-      z-index: 8;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .creator-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      z-index: 10;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
     }
 
     .video-handle {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--tt-white);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
-    }
-
-    .follow-pill-btn {
-      padding: 3px 11px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: linear-gradient(135deg, var(--tt-pink), var(--tt-coral));
-      color: var(--tt-white);
-      font-size: 11.5px;
       font-weight: 700;
-      cursor: pointer;
-    }
-
-    .follow-pill-btn.following {
-      background: rgba(16, 185, 129, 0.24);
-      border-color: var(--tt-emerald);
-      color: #a7f3d0;
+      font-size: 15px;
+      margin-bottom: 4px;
     }
 
     .video-caption {
       font-size: 13.5px;
-      line-height: 1.38;
-      color: #f8fafc;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      line-height: 1.35;
+      margin-bottom: 4px;
     }
 
     .video-tags {
       font-size: 12.5px;
-      font-weight: 700;
-      color: var(--tt-gold-soft);
-    }
-
-    .sound-ticker {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      width: fit-content;
-      max-width: 100%;
-      padding: 5px 12px;
-      border-radius: var(--radius-pill);
-      background: rgba(15, 23, 42, 0.76);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 12px;
+      color: #fbbf24;
       font-weight: 600;
-      color: #e2e8f0;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .video-actions {
       position: absolute;
-      right: 10px;
-      bottom: 18px;
-      z-index: 9;
+      right: 12px;
+      bottom: 22px;
+      z-index: 10;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
     }
 
     .action-btn {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .action-count {
+      font-size: 11px;
+      margin-top: 3px;
+      text-align: center;
+    }
+
+    /* Camera / Upload Modal */
+    .creator-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .creator-modal.hidden {
+      display: none;
+    }
+
+    .creator-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .progress-pill {
+      background: rgba(0,0,0,0.7);
+      border: 1px solid #fbbf24;
+      color: #fbbf24;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .camera-stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #111;
+      overflow: hidden;
+    }
+
+    .camera-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .creator-bottom {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+      padding-top: 16px;
+    }
+
+    .caption-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .caption-input {
+      flex: 1;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 6px 0;
+    }
+
+    .gallery-btn, .publish-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .publish-btn {
+      background: #10b981;
+      border-color: #10b981;
+      color: #04130d;
+    }
+
+    .record-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: #ef4444;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .record-btn.recording {
+      border-radius: 18px;
+      transform: scale(0.9);
+      background: #dc2626;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(60px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: #050508;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 30;
+    }
+
+    .nav-btn {
       background: none;
       border: none;
-      color: var(--tt-white);
+      color: #9ca3af;
+      font-size: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       cursor: pointer;
-      padding: 2px;
     }
 
-    .action-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.74);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 19px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    .action-count {
-      font-size: 11px;
+    .nav-btn.active {
+      color: #fff;
       font-weight: 700;
-      color: var(--tt-white);
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
     }
 
-    .disc-spin {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #27272a 22%, #09090b 24%, #27272a 65%, #09090b 100%);
-      border: 2px solid rgba(255, 255, 255, 0.28);
-      color: var(--tt-white);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      cursor: pointer;
-      animation: discRotate 5s linear infinite;
-    }
-
-    .double-heart-pop {
-      position: absolute;
-      left: 50%;
-      top: 46%;
-      transform: translate(-50%, -50%) scale(0.3);
-      font-size: 88px;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 15;
-      filter: drop-shadow(0 8px 24px rgba(254, 44, 85, 0.55));
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
-    }
-
-    .double-heart-pop.show {
-      opacity: 0.96;
-      transform: translate(-50%, -50%) scale(1.12);
-    }
-
-    /* 2. DISCOVER */
-    #screen-discover {
-      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 45%);
-    }
-
-    .discover-header {
-      background: linear-gradient(135deg, var(--tt-teal-dark) 0%, var(--tt-teal) 100%);
-      color: var(--tt-white);
-      padding: 14px 16px 16px;
-      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.22);
-    }
-
-    .discover-header h2 {
-      margin: 0 0 10px;
-      font-size: 18px;
-      font-weight: 800;
-      text-align: center;
-    }
-
-    .search-box {
-      width: 100%;
-      padding: 10px 15px;
-      border-radius: var(--radius-pill);
-      border: 2px solid transparent;
-      background: var(--tt-white);
-      color: var(--text-dark);
-      font-size: 14px;
-      outline: none;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-    }
-
-    .search-box:focus {
-      border-color: var(--tt-gold);
-    }
-
-    .tag-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 10px 12px;
-      scrollbar-width: none;
-    }
-
-    .tag-bar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tag-pill {
-      padding: 6px 13px;
-      border-radius: var(--radius-pill);
-      border: 1px solid #99f6e4;
-      background: var(--tt-white);
-      color: var(--tt-teal-dark);
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .tag-pill.active {
-      background: linear-gradient(135deg, var(--tt-teal-dark), var(--tt-teal));
-      color: var(--tt-white);
-      border-color: var(--tt-teal);
-    }
-
-    .photo-composer-card {
-      margin: 0 12px 12px;
-      padding: 13px 14px;
-      border-radius: var(--radius-md);
-      background: var(--tt-white);
-      border: 1px solid #99f6e4;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .photo-progress-wrap {
-      width: 100%;
-      height: 7px;
-      border-radius: var(--radius-pill);
-      background: #e2e8f0;
-      overflow: hidden;
-      display: none;
-    }
-
-    .photo-progress-wrap.active {
-      display: block;
-    }
-
-    .photo-progress-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--tt-teal), var(--tt-emerald));
-      transition: width 0.16s ease;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 0 5px 16px;
-    }
-
-    .grid-tile {
-      position: relative;
-      aspect-ratio: 3 / 4;
-      background: var(--text-dark);
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-    }
-
-    .grid-tile img, .grid-tile video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.28s ease;
-    }
-
-    .grid-tile:hover img, .grid-tile:hover video {
-      transform: scale(1.05);
-    }
-
-    .grid-tile::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.68) 0%, transparent 45%);
-      pointer-events: none;
-    }
-
-    .pinned-tag {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      z-index: 2;
-      background: var(--tt-coral);
-      color: var(--tt-white);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-
-    .views-tag {
-      position: absolute;
-      left: 6px;
-      bottom: 6px;
-      z-index: 2;
-      color: var(--tt-white);
-      font-size: 11.5px;
-      font-weight: 700;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
-    /* 3. CAMERA */
-    #screen-camera {
-      background: var(--tt-black);
-      color: var(--tt-white);
-      padding-bottom: 0;
-    }
-
-    .camera-viewport {
-      position: relative;
-      flex: 1;
-      margin: 6px 6px 0;
-      border-radius: 22px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #060911 78%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    #cam-live-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-      transition: filter 0.22s ease;
-    }
-
-    .cam-idle-layer {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 22px;
-      text-align: center;
-      color: #cbd5e1;
-      transition: filter 0.22s ease;
-    }
-
-    .cam-idle-layer > div:first-child {
-      animation: floatGentle 2.6s ease-in-out infinite;
-    }
-
-    .cam-top {
-      position: relative;
-      z-index: 4;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-    }
-
-    .cam-round-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.52);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--tt-white);
-      font-size: 17px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .sound-btn {
-      background: rgba(15, 23, 42, 0.84);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(245, 158, 11, 0.6);
-      color: var(--tt-white);
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      max-width: 220px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cam-side-tools {
-      position: absolute;
-      right: 12px;
-      top: 64px;
-      z-index: 4;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .cam-tool {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.52);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--tt-white);
-      font-size: 15px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .cam-bottom {
-      position: relative;
-      z-index: 4;
-      padding: 12px 14px 14px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.25) 75%, transparent);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 11px;
-    }
-
-    .dur-row {
-      display: flex;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .dur-btn {
-      background: none;
+    .plus-btn {
+      background: linear-gradient(135deg, #22d3ee, #fff, #fb7185);
+      color: #000;
       border: none;
-      color: inherit;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .dur-btn.active {
-      background: var(--tt-white);
-      color: #090d16;
-    }
-
-    .shutter-bar {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-    }
-
-    .side-fx-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(6px);
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      color: var(--tt-white);
-      font-size: 17px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .shutter-ring {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      border: 4px solid var(--tt-white);
-      padding: 4px;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .shutter-core {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: var(--tt-coral);
-      box-shadow: var(--shadow-glow-pink);
-      transition: transform 0.16s ease, border-radius 0.16s ease, background-color 0.16s ease;
-    }
-
-    .shutter-ring.recording {
-      animation: pulseRecord 1.4s infinite;
-    }
-
-    .shutter-ring.recording .shutter-core {
-      border-radius: 14px;
-      transform: scale(0.56);
-      background: var(--tt-coral-dark);
-    }
-
-    .cam-mode-strip {
-      height: 52px;
-      background: var(--tt-black);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-    }
-
-    .gallery-box {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-sm);
-      border: 2px solid var(--tt-white);
-      background: linear-gradient(135deg, #2563eb, var(--tt-emerald));
-      color: var(--tt-white);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .mode-text-group {
-      display: flex;
-      gap: 16px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      color: #6b7280;
-      cursor: pointer;
-    }
-
-    .mode-text-group span.active {
-      color: var(--tt-white);
-    }
-
-    /* 4. INBOX */
-    #screen-inbox {
-      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 60%);
-    }
-
-    .indigo-header {
-      background: linear-gradient(135deg, var(--tt-indigo-dark) 0%, var(--tt-indigo) 100%);
-      color: var(--tt-white);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .indigo-header h2 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .inbox-body {
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .inbox-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 14px;
-      border-radius: var(--radius-md);
-      background: var(--tt-white);
-      border: 1px solid rgba(79, 70, 229, 0.08);
-      box-shadow: var(--shadow-card);
-    }
-
-    .inbox-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .inbox-icon-box {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-
-    .dm-btn {
-      padding: 7px 13px;
-      border-radius: var(--radius-pill);
-      border: 1px solid #c7d2fe;
-      background: #eef2ff;
-      color: #3730a3;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    /* 5. PROFILE */
-    #screen-profile {
-      background: var(--tt-white);
-    }
-
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      height: 52px;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .top-title {
-      margin: 0 auto;
-      font-size: 17px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .icon-action {
-      background: none;
-      border: none;
-      font-size: 20px;
-      color: #111827;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: var(--radius-sm);
-    }
-
-    .guest-panel {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 20px;
-      gap: 15px;
-      text-align: center;
-      background: linear-gradient(180deg, #faf5ff 0%, var(--tt-white) 65%);
-    }
-
-    .guest-circle {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      border: 2.5px solid #a855f7;
-      background: #f3e8ff;
-      color: #7e22ce;
-      font-size: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn-grad-login {
-      width: 100%;
-      max-width: 240px;
-      padding: 12px 20px;
-      border-radius: var(--radius-sm);
-      border: none;
-      background: linear-gradient(135deg, var(--tt-purple) 0%, var(--tt-coral) 100%);
-      color: var(--tt-white);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .link-purple {
-      background: none;
-      border: none;
-      color: #6d28d9;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .profile-top-card {
-      padding: 14px 16px 12px;
-      background: linear-gradient(180deg, #f5f3ff 0%, var(--tt-white) 100%);
-    }
-
-    .profile-head-flex {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .profile-name-big {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .profile-handle-txt {
-      font-size: 13.5px;
-      color: #6d28d9;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .avatar-ring {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      flex-shrink: 0;
-    }
-
-    .avatar-circle-lg {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--tt-purple) 0%, var(--tt-emerald) 100%);
-      color: var(--tt-white);
-      font-size: 28px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .avatar-plus {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--tt-emerald);
-      color: var(--tt-white);
-      font-size: 16px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid var(--tt-white);
-      cursor: pointer;
-    }
-
-    .stats-inline {
-      display: flex;
-      gap: 22px;
-      margin-top: 12px;
-    }
-
-    .stat-val {
-      font-size: 17px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .stat-lbl {
-      font-size: 12px;
-      color: #6b7280;
-    }
-
-    .bio-txt {
-      margin-top: 10px;
-      font-size: 13.5px;
-      line-height: 1.4;
-      color: #111827;
-    }
-
-    .profile-btns {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .btn-soft-purple {
-      flex: 1;
-      padding: 9px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid #e9d5ff;
-      background: #f3e8ff;
-      color: #581c87;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .p-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-bottom: 1px solid var(--surface-border);
-      margin-top: 8px;
-    }
-
-    .p-tab {
-      background: none;
-      border: none;
-      padding: 11px 0;
-      font-size: 13px;
-      font-weight: 700;
-      color: #9ca3af;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-    }
-
-    .p-tab.active {
-      color: var(--tt-purple);
-      border-bottom-color: var(--tt-purple);
-    }
-
-    /* SHEETS, DRAWERS, MODALS & SHARE */
-    .story-viewer-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: var(--tt-black);
-      color: var(--tt-white);
-      z-index: 88;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 16px;
-    }
-
-    .story-viewer-modal.open {
-      display: flex;
-    }
-
-    .backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      backdrop-filter: blur(2px);
-      z-index: 55;
-    }
-
-    .backdrop.open {
-      display: block;
-    }
-
-    .drawer-right {
-      position: fixed;
-      top: 0;
-      right: -100%;
-      width: 100%;
-      max-width: var(--shell-max-width);
-      height: 100dvh;
-      background: var(--tt-white);
-      color: #111827;
-      z-index: 65;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      transition: right 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .drawer-right.open {
-      right: 0;
-    }
-
-    .sheet-bottom {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: -100%;
-      width: 100%;
-      max-width: var(--shell-max-width);
-      height: 76dvh;
-      background: var(--tt-white);
-      color: #111827;
-      border-top-left-radius: 18px;
-      border-top-right-radius: 18px;
-      z-index: 70;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transition: bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.3);
-    }
-
-    .sheet-bottom.open {
-      bottom: 0;
-    }
-
-    .share-sheet-box {
-      height: auto;
-      max-height: 78dvh;
-    }
-
-    .share-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px 8px;
-      padding: 4px 0 8px;
-    }
-
-    .share-option-btn {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      color: #0f172a;
-      padding: 4px;
-    }
-
-    .share-option-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 21px;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
-    }
-
-    .share-option-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-      line-height: 1.2;
-      color: #1e293b;
-    }
-
-    .share-action-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .share-row-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sheet-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .msg-bubble {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #f3f4f6;
-      font-size: 13.5px;
-      line-height: 1.4;
-      max-width: 88%;
-    }
-
-    .msg-bubble.me {
-      background: #ede9fe;
-      color: #2e1065;
-      align-self: flex-end;
-    }
-
-    .sheet-form {
-      display: flex;
-      gap: 8px;
-      padding: 10px 12px;
-      padding-bottom: max(10px, env(safe-area-inset-bottom));
-      border-top: 1px solid var(--surface-border);
-      background: var(--tt-white);
-    }
-
-    .sound-track-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
+      width: 44px;
+      height: 32px;
       border-radius: 10px;
-      background: var(--surface-light);
-      border: 1px solid #e2e8f0;
-    }
-
-    .sound-track-card.selected {
-      border-color: var(--tt-emerald);
-      background: #ecfdf5;
-    }
-
-    .mini-btn {
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: none;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 900;
       cursor: pointer;
-    }
-
-    .menu-cat {
-      padding: 15px 18px 6px;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--tt-purple);
-    }
-
-    .menu-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 18px;
-      background: var(--tt-white);
-      border: none;
-      border-bottom: 1px solid #f3f4f6;
-      width: 100%;
-      text-align: left;
-      font-size: 15px;
-      color: #111827;
-      cursor: pointer;
-    }
-
-    .modal-wrap {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.68);
-      backdrop-filter: blur(3px);
-      z-index: 78;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-wrap.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 390px;
-      background: var(--tt-white);
-      color: #111827;
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      animation: fadeInUp 0.18s ease-out;
-    }
-
-    .field-in, .area-in {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid #d1d5db;
-      font-size: 14px;
-      color: #111827;
-      background: var(--tt-white);
-      outline: none;
-    }
-
-    .area-in {
-      min-height: 70px;
-      resize: vertical;
-    }
-
-    .btn-coral {
-      width: 100%;
-      padding: 11px 16px;
-      border-radius: var(--radius-sm);
-      border: none;
-      background: linear-gradient(135deg, var(--tt-pink), var(--tt-coral));
-      color: var(--tt-white);
-      font-size: 14.5px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--shadow-glow-pink);
-    }
-
-    .err-txt {
-      color: #dc2626;
-      font-size: 12.5px;
-      min-height: 16px;
-      margin: 0;
-    }
-
-    .toast-bar {
-      position: fixed;
-      left: 50%;
-      bottom: calc(var(--bottom-nav-height) + 12px);
-      transform: translateX(-50%) translateY(14px);
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(8px);
-      color: var(--tt-white);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 9px 16px;
-      border-radius: var(--radius-pill);
-      font-size: 12.5px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 95;
-      white-space: nowrap;
-      max-width: 90vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .toast-bar.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .bottom-bar {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 0;
-      width: 100%;
-      max-width: var(--shell-max-width);
-      height: var(--bottom-nav-height);
-      background: var(--tt-white);
-      border-top: 1px solid var(--surface-border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      z-index: 45;
-    }
-
-    .bottom-bar.home-dark {
-      background: var(--tt-black);
-      border-top-color: rgba(255, 255, 255, 0.14);
-    }
-
-    .nav-item {
-      background: none;
-      border: none;
-      color: #6b7280;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .bottom-bar.home-dark .nav-item {
-      color: #9ca3af;
-    }
-
-    .nav-item.active {
-      color: #111827;
-      font-weight: 800;
-    }
-
-    .bottom-bar.home-dark .nav-item.active {
-      color: var(--tt-white);
-    }
-
-    .plus-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 42px;
-      height: 27px;
-      border-radius: var(--radius-sm);
-      background: var(--tt-white);
-      color: var(--tt-black);
-      font-size: 18px;
-      font-weight: 800;
-      box-shadow: -3px 0 0 var(--tt-cyan), 3px 0 0 var(--tt-pink);
-    }
-
-    .bottom-bar:not(.home-dark) .plus-badge {
-      background: var(--tt-black);
-      color: var(--tt-white);
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- 1. HOME -->
-    <section id="screen-home" class="screen active">
-      <div class="home-top-chrome">
-        <div class="home-nav-row">
-          <div class="brand-mark">JALIA <span>TIK</span> 🇹🇿</div>
-          <div class="feed-tabs">
-            <button type="button" class="feed-tab-btn" id="ftab-following" onclick="setFeedMode('following')">Following</button>
-            <button type="button" class="feed-tab-btn active" id="ftab-for-you" onclick="setFeedMode('for-you')">For You</button>
-          </div>
-          <div class="home-top-right">
-            <div class="user-chip" id="home-user-chip">Kwa ajili yako</div>
-            <button type="button" class="top-search-btn" id="home-search-btn" onclick="openQuickSearch()" aria-label="Search">🔍</button>
-          </div>
-        </div>
-        <div class="stories-strip" id="stories-strip"></div>
+  <div id="app">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">JALIA TIK 🇹🇿</div>
+      <div class="feed-tabs">
+        <button type="button" class="feed-tab" id="tabFollowing">Following</button>
+        <button type="button" class="feed-tab active" id="tabForYou">For You</button>
       </div>
-      <div class="feed-container" id="feed-list"></div>
-      <div class="double-heart-pop" id="double-heart">❤️</div>
+      <button type="button" class="circle-btn" id="openSearchBtn" aria-label="Tafuta">🔍</button>
+    </header>
+
+    <!-- Main Video Feed -->
+    <main id="feedContainer" class="screen"></main>
+
+    <!-- Discover / Inbox / Profile Placeholders -->
+    <section id="discoverScreen" class="screen hidden" style="padding: 74px 16px 80px;">
+      <h3>Gundua (#Trending)</h3>
+      <div id="discoverGrid"></div>
     </section>
 
-    <!-- 2. DISCOVER -->
-    <section id="screen-discover" class="screen">
-      <div class="discover-header">
-        <h2>Discover &amp; Wasanii</h2>
-        <input type="search" id="discover-search" class="search-box" placeholder="Tafuta watu, wasanii, @handle, au video..." oninput="renderDiscover()" />
-      </div>
-      <div class="tag-bar" id="tag-bar">
-        <button type="button" class="tag-pill active" onclick="pickTag('', this)">Zote</button>
-        <button type="button" class="tag-pill" onclick="pickTag('#JaliaTik', this)">#JaliaTik</button>
-        <button type="button" class="tag-pill" onclick="pickTag('#Tanzania', this)">#Tanzania</button>
-        <button type="button" class="tag-pill" onclick="pickTag('#Music', this)">#Music</button>
-        <button type="button" class="tag-pill" onclick="pickTag('#TrustAI', this)">#TrustAI</button>
-      </div>
-
-      <div class="photo-composer-card">
-        <div style="font-weight:800;font-size:14px;color:#0f172a;">📸 Posti Picha Mpya (TRUST AI + Upload Status)</div>
-        <input type="file" id="photo-file-input" accept="image/*" class="field-in" style="padding:7px;" />
-        <input type="text" id="photo-caption-input" class="field-in" placeholder="Andika maelezo ya picha..." />
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button type="button" class="btn-coral" id="photo-post-btn" onclick="handlePostPhoto()">📤 Posti Picha</button>
-        </div>
-        <div class="photo-progress-wrap" id="photo-progress-wrap">
-          <div class="photo-progress-bar" id="photo-progress-bar"></div>
-        </div>
-        <div id="photo-upload-status" style="font-size:12.5px;font-weight:700;color:#0f766e;">Chagua picha (chini ya 3 MB) kuanza.</div>
-        <div id="photo-posts-list"></div>
-      </div>
-
-      <div class="grid-3" id="discover-grid"></div>
+    <section id="inboxScreen" class="screen hidden" style="padding: 74px 16px 80px;">
+      <h3>Ujumbe na Taarifa</h3>
+      <p style="color:#9ca3af;">Karibu JALIA TIK! Arifa za likes na comments zitaonekana hapa.</p>
     </section>
 
-    <!-- 3. CAMERA -->
-    <section id="screen-camera" class="screen">
-      <div class="camera-viewport">
-        <video id="cam-live-video" playsinline muted></video>
-        <div class="cam-idle-layer" id="cam-idle-layer">
-          <div style="font-size:42px;">🎥</div>
-          <div style="font-size:16px;font-weight:800;color:#fff;">JALIA TIK Camera Studio</div>
-          <div style="font-size:12.5px;max-width:260px;line-height:1.4;">Rekodi video na mic, chagua au rekodi audio yako, au chapisha Story yenye sauti yako.</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
-            <button type="button" class="mini-btn" style="background:#10b981;color:#fff;padding:8px 14px;" onclick="enableCamera()">📷 Washa Kamera</button>
-            <button type="button" class="mini-btn" style="background:#f59e0b;color:#111827;padding:8px 14px;" onclick="openSoundManager()">♪ Sauti Zangu</button>
-          </div>
-          <div id="cam-status-msg" style="font-size:12px;color:#fcd34d;max-width:280px;min-height:16px;"></div>
-        </div>
-
-        <div class="cam-top">
-          <button type="button" class="cam-round-btn" onclick="exitCamera()">✕</button>
-          <button type="button" class="sound-btn" id="cam-sound-btn" onclick="openSoundManager()">♪ <span id="cam-sound-txt">Add sound</span></button>
-          <button type="button" class="cam-round-btn" onclick="openPublishModal(null, 'Chapisho jipya la JALIA TIK')">+</button>
-        </div>
-
-        <div class="cam-side-tools">
-          <button type="button" class="cam-tool" onclick="flipCam()" title="Geuza Kamera">🔄</button>
-          <button type="button" class="cam-tool" onclick="cycleFilter()" title="Filter">✨</button>
-          <button type="button" class="cam-tool" onclick="openSoundManager()" title="Sauti">♫</button>
-          <button type="button" class="cam-tool" onclick="openStoryComposer()" title="Story">◎</button>
-          <button type="button" class="cam-tool" onclick="showToast('Flash imekaguliwa')" title="Flash">⚡</button>
-        </div>
-
-        <div class="cam-bottom">
-          <div class="dur-row">
-            <button type="button" class="dur-btn" onclick="setDur(this, '10m')">10m</button>
-            <button type="button" class="dur-btn active" onclick="setDur(this, '60s')">60s</button>
-            <button type="button" class="dur-btn" onclick="setDur(this, '15s')">15s</button>
-            <button type="button" class="dur-btn" onclick="setDur(this, 'PHOTO')">PHOTO</button>
-          </div>
-          <div class="shutter-bar">
-            <button type="button" class="side-fx-btn" onclick="openStoryComposer()" title="Story">🎨</button>
-            <button type="button" class="shutter-ring" id="shutter-ring" onclick="toggleRecord()" aria-label="Rekodi"><span class="shutter-core"></span></button>
-            <button type="button" class="side-fx-btn" onclick="cycleFilter()" title="Effects">✨</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="cam-mode-strip">
-        <button type="button" class="gallery-box" onclick="document.getElementById('cam-file-input').click()" title="Pakia Video">🖼</button>
-        <input type="file" id="cam-file-input" accept="video/*" style="display:none;" onchange="onCamFile(event)" />
-        <div class="mode-text-group">
-          <span onclick="openStoryComposer()">STORY</span>
-          <span class="active">CAMERA</span>
-          <span onclick="openSoundManager()">AUDIO</span>
-          <span onclick="openPublishModal(null, 'Unda chapisho jipya')">CREATE</span>
-        </div>
-        <div style="width:34px;"></div>
-      </div>
+    <section id="profileScreen" class="screen hidden" style="padding: 74px 16px 80px;">
+      <h3 id="profileHandle">@trust.music.baby</h3>
+      <p style="color:#9ca3af;">Video zako zilizopakiwa kwenye JALIA TIK</p>
+      <div id="profileGrid"></div>
     </section>
 
-    <!-- 4. INBOX -->
-    <section id="screen-inbox" class="screen">
-      <div class="indigo-header">
-        <h2>Inbox &amp; Activity</h2>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="dm-btn" onclick="clearInboxItems()">Futa</button>
-          <button type="button" class="dm-btn" onclick="openDmSheet()">✉️ DM</button>
-        </div>
-      </div>
-      <div class="inbox-body" id="inbox-list"></div>
-    </section>
-
-    <!-- 5. PROFILE -->
-    <section id="screen-profile" class="screen">
-      <div class="top-bar">
-        <button type="button" class="icon-action" onclick="openStoryComposer()" title="Story">◎</button>
-        <h2 class="top-title">Profile</h2>
-        <button type="button" class="icon-action" onclick="openMenu()" title="Menu">☰</button>
-      </div>
-
-      <div class="guest-panel" id="guest-view">
-        <div class="guest-circle">👤</div>
-        <div style="font-size:15px;font-weight:600;color:#111827;">Log in to manage your profile, videos &amp; sounds</div>
-        <button type="button" class="btn-grad-login" onclick="openAuth('login')">Log in</button>
-        <button type="button" class="link-purple" onclick="openAuth('register')">Huna akaunti? Jisajili hapa</button>
-      </div>
-
-      <div id="logged-view" style="display:none;flex-direction:column;">
-        <div class="profile-top-card">
-          <div class="profile-head-flex">
-            <div>
-              <h3 class="profile-name-big" id="ui-p-name">Trust Music baby 🇹🇿</h3>
-              <div class="profile-handle-txt" id="ui-p-handle">@trust.music.baby</div>
-            </div>
-            <div class="avatar-ring">
-              <div class="avatar-circle-lg" id="ui-p-avatar">T</div>
-              <button type="button" class="avatar-plus" onclick="openEditProfile()" title="Badilisha Wasifu">+</button>
-            </div>
-          </div>
-
-          <div class="stats-inline">
-            <div><div class="stat-val" id="ui-p-following">44</div><div class="stat-lbl">Following</div></div>
-            <div><div class="stat-val" id="ui-p-followers">658</div><div class="stat-lbl">Followers</div></div>
-            <div><div class="stat-val" id="ui-p-likes">2,428</div><div class="stat-lbl">Likes</div></div>
-            <div><div class="stat-val" id="ui-p-snd-cnt">0</div><div class="stat-lbl">Sounds</div></div>
-          </div>
-
-          <div class="bio-txt" id="ui-p-bio">*FOLLOW ME *</div>
-
-          <div class="profile-btns">
-            <button type="button" class="btn-soft-purple" onclick="openEditProfile()">Edit profile</button>
-            <button type="button" class="btn-soft-purple" onclick="shareMyProfile()">Share profile</button>
-            <button type="button" class="btn-soft-purple" onclick="openSoundManager()">♪ Sauti</button>
-          </div>
-        </div>
-
-        <div class="p-tabs">
-          <button type="button" class="p-tab active" id="tab-v" onclick="setPTab('videos')">Videos</button>
-          <button type="button" class="p-tab" id="tab-s" onclick="setPTab('saved')">Saved</button>
-          <button type="button" class="p-tab" id="tab-l" onclick="setPTab('liked')">Liked</button>
-        </div>
-
-        <div class="grid-3" id="profile-grid" style="margin-top:6px;"></div>
-        <div id="profile-empty" style="display:none;text-align:center;color:#6b7280;padding:24px;font-size:13.5px;">Hakuna video hapa bado.</div>
-      </div>
-    </section>
-
-    <!-- STORY VIEWER -->
-    <div id="story-viewer" class="story-viewer-modal">
-      <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;">
-        <div style="font-weight:800;font-size:14px;" id="sv-author">@trust.music.baby</div>
-        <button type="button" class="cam-round-btn" onclick="closeStoryViewer()">✕</button>
-      </div>
-      <div id="sv-stage" style="position:relative;flex:1;margin:12px 0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;overflow:hidden;">
-        <div id="sv-sound-name" style="position:relative;z-index:2;background:rgba(0,0,0,0.58);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;">♪ Sauti Yangu</div>
-        <div id="sv-caption-overlay" style="position:relative;z-index:2;font-size:16px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,0.85);"></div>
-      </div>
-      <div style="text-align:center;font-size:12px;color:#d4d4d8;position:relative;z-index:2;">Story ya JALIA TIK</div>
-    </div>
-
-    <!-- SOUND STUDIO SHEET -->
-    <div id="backdrop-sound" class="backdrop" onclick="closeSoundManager()"></div>
-    <aside id="sound-sheet" class="sheet-bottom">
-      <div class="top-bar">
-        <h3 class="top-title">Sauti Zangu (Record &amp; Upload)</h3>
-        <button type="button" class="icon-action" style="position:absolute;right:14px;" onclick="closeSoundManager()">✕</button>
-      </div>
-      <div class="sheet-scroll">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <label class="mini-btn" style="background:#10b981;color:#fff;padding:9px 13px;display:inline-block;">
-            📁 Pakia Sauti (MP3/WAV/M4A)
-            <input type="file" id="audio-file-input" accept="audio/*" style="display:none;" onchange="onAudioFilePicked(event)" />
-          </label>
-          <button type="button" class="mini-btn" id="audio-rec-btn" style="background:#e11d48;color:#fff;padding:9px 13px;" onclick="toggleAudioRecord()">● Rekodi</button>
-        </div>
-        <div id="audio-rec-state" style="font-size:12px;color:#64748b;">Gusa kurekodi sauti yako au pakia faili la sauti</div>
-        <audio id="audio-tester" controls style="width:100%;display:none;"></audio>
-        <div style="font-size:12px;font-weight:800;color:#475569;margin-top:4px;">Orodha ya Sauti Zako:</div>
-        <div id="sound-library-list" style="display:flex;flex-direction:column;gap:7px;"></div>
-      </div>
-    </aside>
-
-    <!-- SHARE SHEET -->
-    <div id="backdrop-share" class="backdrop" onclick="closeShareSheet()"></div>
-    <aside id="share-sheet" class="sheet-bottom share-sheet-box">
-      <div class="top-bar">
-        <h3 class="top-title" id="share-sheet-title">Shiriki Video</h3>
-        <button type="button" class="icon-action" style="position:absolute;right:14px;" onclick="closeShareSheet()">✕</button>
-      </div>
-      <div id="share-sheet-body" class="sheet-scroll"></div>
-    </aside>
-
-    <!-- COMMENTS SHEET -->
-    <div id="backdrop-comments" class="backdrop" onclick="closeCommentSheet()"></div>
-    <aside id="comment-sheet" class="sheet-bottom">
-      <div class="top-bar">
-        <h3 class="top-title" id="comment-sheet-title">Comments</h3>
-        <button type="button" class="icon-action" style="position:absolute;right:14px;" onclick="closeCommentSheet()">✕</button>
-      </div>
-      <div class="sheet-scroll" id="comment-sheet-list"></div>
-      <form class="sheet-form" onsubmit="sendComment(event)">
-        <input type="text" id="comment-sheet-input" class="field-in" placeholder="Andika maoni..." required />
-        <button type="submit" class="mini-btn" style="background:#4f46e5;color:#fff;padding:0 14px;">Tuma</button>
-      </form>
-    </aside>
-
-    <!-- DM SHEET -->
-    <div id="backdrop-dm" class="backdrop" onclick="closeDmSheet()"></div>
-    <aside id="dm-sheet" class="sheet-bottom">
-      <div class="top-bar">
-        <h3 class="top-title">Direct Messages</h3>
-        <button type="button" class="icon-action" style="position:absolute;right:14px;" onclick="closeDmSheet()">✕</button>
-      </div>
-      <div class="sheet-scroll" id="dm-list"></div>
-      <form class="sheet-form" onsubmit="sendDmMessage(event)">
-        <input type="text" id="dm-input" class="field-in" placeholder="Andika ujumbe..." required />
-        <button type="submit" class="mini-btn" style="background:#4f46e5;color:#fff;padding:0 14px;">Tuma</button>
-      </form>
-    </aside>
-
-    <!-- MENU DRAWER -->
-    <div id="backdrop-main" class="backdrop" onclick="closeMenu()"></div>
-    <aside id="menu-drawer" class="drawer-right">
-      <div class="top-bar">
-        <h3 class="top-title" id="drawer-heading">Menu</h3>
-        <button type="button" class="icon-action" style="position:absolute;right:14px;" onclick="closeMenu()">✕</button>
-      </div>
-      <div id="drawer-home-list">
-        <div class="menu-cat">Account &amp; Studio</div>
-        <button type="button" class="menu-row" onclick="closeMenu();openEditProfile();"><span>👤 Edit profile &amp; avatar</span><span>›</span></button>
-        <button type="button" class="menu-row" onclick="closeMenu();openSoundManager();"><span>♪ Sauti Zangu</span><span>›</span></button>
-        <button type="button" class="menu-row" onclick="closeMenu();openStoryComposer();"><span>◎ Chapisha Story</span><span>›</span></button>
-        <div class="menu-cat">Data &amp; Preferences</div>
-        <button type="button" class="menu-row" onclick="openSettingsList()"><span>⚙️ Settings and privacy</span><span>›</span></button>
-        <button type="button" class="menu-row" onclick="closeMenu();exportAppBackup();"><span>💾 Pakua Backup (JSON)</span><span>›</span></button>
-        <button type="button" class="menu-row" style="color:#dc2626;" onclick="closeMenu();resetAllAppData();"><span>♻️ Reset Data Yote</span><span>›</span></button>
-        <button type="button" class="menu-row" style="color:#dc2626;font-weight:700;" onclick="toggleAuthFromDrawer()"><span id="drawer-auth-txt">Log out</span><span>›</span></button>
-      </div>
-      <div id="drawer-settings-list" style="display:none;">
-        <button type="button" class="menu-row" style="font-weight:700;color:#6d28d9;" onclick="openMenu()"><span>‹ Rudi Menu</span><span></span></button>
-        <div class="menu-cat">Privacy &amp; App</div>
-        <button type="button" class="menu-row" onclick="showToast('Akaunti yako imewekwa Public.')"><span>🔒 Account privacy</span><span>Public ›</span></button>
-        <button type="button" class="menu-row" onclick="showToast('Comments zimeruhusiwa.')"><span>💬 Comments</span><span>Everyone ›</span></button>
-        <button type="button" class="menu-row" onclick="showToast('JALIA TIK 🇹🇿 Full Data Edition')"><span>ℹ️ About JALIA TIK</span><span>v2.0 ›</span></button>
-      </div>
-    </aside>
-
-    <!-- STORY COMPOSER MODAL -->
-    <div id="story-modal" class="modal-wrap">
-      <div class="modal-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3 style="margin:0;font-size:17px;">Chapisha Story na Sauti</h3>
-          <button type="button" class="icon-action" onclick="closeStoryComposer()">✕</button>
-        </div>
-        <input type="text" id="story-text-input" class="field-in" placeholder="Andika ujumbe wa Story..." />
-        <label class="mini-btn" style="background:#f1f5f9;color:#0f172a;padding:9px;text-align:center;display:block;">
-          🖼️ Chagua Picha au Video ya Story (Si lazima)
-          <input type="file" accept="image/*,video/*" style="display:none;" onchange="onStoryMediaPicked(event)" />
-        </label>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;padding:9px 10px;border-radius:8px;border:1px solid #e2e8f0;">
-          <span id="story-chosen-sound" style="font-size:12.5px;font-weight:700;color:#334155;">♪ Sauti: Chagua au rekodi</span>
-          <button type="button" class="mini-btn" style="background:#f59e0b;color:#111827;" onclick="openSoundManager()">Chagua / Rekodi</button>
-        </div>
-        <button type="button" class="btn-coral" style="background:#10b981;box-shadow:none;" onclick="publishStory()">Chapisha Story</button>
-      </div>
-    </div>
-
-    <!-- PUBLISH VIDEO MODAL -->
-    <div id="pub-upload-box" style="display:none;flex-direction:column;gap:6px;">
-  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#4f46e5;">
-    <span id="pub-upload-status">Inapakia video...</span>
-    <span id="pub-upload-percent">0%</span>
-  </div>
-  <div style="width:100%;height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
-    <div id="pub-upload-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#7c3aed,#fe2c55);transition:width 0.18s ease;"></div>
-  </div>
-</div>
-
-<button type="button" id="pub-submit-btn" class="btn-coral" onclick="publishNewVideo()">Publish</button>
-
-  <div style="width:100%;height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
-    <div id="pub-upload-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#7c3aed,#fe2c55);transition:width 0.18s ease;"></div>
-  </div>
-</div>
-
-    <div id="publish-modal" class="modal-wrap">
-      <div class="modal-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3 style="margin:0;font-size:17px;">Chapisha Kwenye JALIA TIK</h3>
-          <button type="button" class="icon-action" onclick="closePublishModal()">✕</button>
-        </div>
-        <div id="pub-meta-info" style="font-size:12.5px;color:#059669;font-weight:700;">Video mpya ya JALIA TIK</div>
-        <textarea id="pub-cap-input" class="area-in" placeholder="Andika maelezo ya video yako..."></textarea>
-        <input type="text" id="pub-tag-input" class="field-in" value="#JaliaTik #Tanzania" placeholder="Hashtags..." />
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="mini-btn" style="flex:1;background:#fef3c7;color:#92400e;padding:9px;" onclick="openSoundManager()">♪ Badilisha Sauti</button>
-          <button type="button" class="btn-coral" style="flex:1.4;" onclick="publishNewVideo()">Chapisha</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- EDIT PROFILE MODAL -->
-    <div id="edit-modal" class="modal-wrap">
-      <div class="modal-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3 style="margin:0;font-size:17px;">Edit Profile</h3>
-          <button type="button" class="icon-action" onclick="closeEditProfile()">✕</button>
-        </div>
-        <input type="text" id="ed-name" class="field-in" placeholder="Jina lako" />
-        <input type="text" id="ed-handle" class="field-in" placeholder="@username" />
-        <textarea id="ed-bio" class="area-in" placeholder="Bio yako..."></textarea>
-        <button type="button" class="btn-coral" onclick="saveProfile()">Hifadhi Wasifu</button>
-      </div>
-    </div>
-
-    <!-- AUTH MODAL -->
-    <div id="auth-modal" class="modal-wrap">
-      <div class="modal-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3 style="margin:0;font-size:17px;" id="auth-heading">Log in to JALIA TIK</h3>
-          <button type="button" class="icon-action" onclick="closeAuth()">✕</button>
-        </div>
-        <form id="login-form" style="display:flex;flex-direction:column;gap:10px;" onsubmit="doLogin(event)">
-          <input type="text" id="l-user" class="field-in" placeholder="Username au @handle" required />
-          <input type="password" id="l-pass" class="field-in" placeholder="Password (angalau herufi 4)" required />
-          <p class="err-txt" id="l-err"></p>
-          <button type="submit" class="btn-coral">Log in</button>
-        </form>
-        <form id="reg-form" style="display:none;flex-direction:column;gap:10px;" onsubmit="doRegister(event)">
-          <input type="text" id="r-name" class="field-in" placeholder="Jina kamili" required />
-          <input type="text" id="r-handle" class="field-in" placeholder="Username (mf. trust.music.baby)" required />
-          <input type="password" id="r-pass" class="field-in" placeholder="Password (angalau herufi 6)" required />
-          <p class="err-txt" id="r-err"></p>
-          <button type="submit" class="btn-coral">Jisajili</button>
-        </form>
-        <button type="button" class="link-purple" id="auth-mode-toggle" onclick="flipAuthMode()">Huna akaunti? Jisajili</button>
-      </div>
-    </div>
-
-    <!-- TOAST -->
-    <div id="toast-bar" class="toast-bar"></div>
-
-    <!-- BOTTOM NAV -->
-    <nav class="bottom-bar home-dark" id="bottom-bar">
-      <button type="button" class="nav-item active" id="nav-home" onclick="switchScreen('home')">
-        <span style="font-size:18px;">⌂</span><span>Home</span>
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-target="feedContainer">
+        <span>🏠</span><span>Home</span>
       </button>
-      <button type="button" class="nav-item" id="nav-discover" onclick="switchScreen('discover')">
-        <span style="font-size:18px;">🧭</span><span>Discover</span>
+      <button type="button" class="nav-btn" data-target="discoverScreen">
+        <span>🧭</span><span>Discover</span>
       </button>
-      <button type="button" class="nav-item" id="nav-camera" onclick="switchScreen('camera')">
-        <span class="plus-badge">+</span>
+      <button type="button" class="plus-btn" id="openCreatorBtn" aria-label="Rekodi au Pakia">+</button>
+      <button type="button" class="nav-btn" data-target="inboxScreen">
+        <span>💬</span><span>Inbox</span>
       </button>
-      <button type="button" class="nav-item" id="nav-inbox" onclick="switchScreen('inbox')">
-        <span style="font-size:18px;">💬</span><span>Inbox</span>
-      </button>
-      <button type="button" class="nav-item" id="nav-profile" onclick="switchScreen('profile')">
-        <span style="font-size:18px;">👤</span><span>Profile</span>
+      <button type="button" class="nav-btn" data-target="profileScreen">
+        <span>👤</span><span>Profile</span>
       </button>
     </nav>
+
+    <!-- Camera & File Upload Modal -->
+    <div id="creatorModal" class="creator-modal hidden">
+      <div class="camera-stage">
+        <video id="cameraPreview" autoplay playsinline muted></video>
+      </div>
+
+      <div class="creator-top">
+        <button type="button" class="circle-btn" id="closeCreatorBtn">✕</button>
+        <div class="progress-pill" id="progressStatus">Tayari • 0%</div>
+        <button type="button" class="circle-btn" id="flipCameraBtn">🔄</button>
+      </div>
+
+      <div class="creator-bottom">
+        <div class="caption-row">
+          <input type="text" id="videoCaptionInput" class="caption-input" placeholder="Andika maelezo ya video (caption)..." />
+          <input type="text" id="videoTagsInput" class="caption-input" style="max-width: 120px;" value="#JaliaTik" />
+        </div>
+
+        <!-- Hidden File Picker kwa video kutoka kwenye simu -->
+        <input type="file" id="videoFileInput" accept="video/*" style="display: none;" />
+
+        <div class="controls-row">
+          <button type="button" class="gallery-btn" id="pickVideoBtn">📁 Faili / Simu</button>
+          <button type="button" class="record-btn" id="recordBtn" aria-label="Rekodi"></button>
+          <button type="button" class="publish-btn" id="publishVideoBtn">Publish ↑</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script>
-    const DB_KEY = "jalia_tik_full_data_v2";
-    const LEGACY_DB_KEY = "jalia_tik_ultimate_v1";
-    const PHOTO_POSTS_KEY = "jalia_photo_posts";
-    const IDB_NAME = "JaliaTikUltimateDB";
-    const IDB_VERSION = 2;
-    const STORE_AUDIO = "audioStore";
-    const STORE_MEDIA = "mediaStore";
-
-    const BANNED_WORDS = [
-      "mjinga", "mpumbavu", "pumbavu", "kuma", "mkundu", "shenzi",
-      "bwege", "takataka", "nitakuua", "kukuua", "scam", "tapeli", "phishing"
-    ];
-
-    function checkTrustClient(text) {
-      const clean = String(text || "").trim();
-      const lower = clean.toLowerCase();
-      const reasons = [];
-      for (const w of BANNED_WORDS) {
-        if (lower.includes(w)) reasons.push(`Neno lisiloruhusiwa: "${w}"`);
-      }
-      if (/https?:\/\/\S+/i.test(clean)) {
-        reasons.push("Viungo vya nje vinahitaji ukaguzi wa usalama");
-      }
-      return { ok: reasons.length === 0, reasons };
-    }
-
-    function escHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function svgPoster(label, c1, c2) {
-      return (
-        "data:image/svg+xml;utf8," +
-        encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="680" viewBox="0 0 480 680">
-            <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-            <rect width="480" height="680" fill="url(#bg)"/>
-            <circle cx="240" cy="270" r="95" fill="#ffffff" opacity="0.15"/>
-            <text x="240" y="540" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="bold">${escHtml(label)}</text>
-          </svg>`
-        )
-      );
-    }
-
-    const INITIAL_VIDEOS = [
-      {
-        id: "vid1",
-        handle: "@trust.music.baby",
-        soundId: null,
-        mediaId: null,
-        sound: "JALIA Original Beat",
-        caption: "Karibu kwenye JALIA TIK 🇹🇿 Vibe mpya ya kila siku.",
-        tags: "#JaliaTik #Tanzania",
-        views: 104,
-        likes: 24,
-        pinned: true,
-        poster: svgPoster("JALIA TIK", "#f59e0b", "#9a3412"),
-        comments: [{ author: "@JaliaTik", text: "Karibu sana kwenye jukwaa!" }]
-      },
-      {
-        id: "vid2",
-        handle: "@trust.music.baby",
-        soundId: null,
-        mediaId: null,
-        sound: "Bongo Acoustic Vibe",
-        caption: "Muziki mpya kwa wanafamilia wote wa JALIA TIK.",
-        tags: "#JaliaTik #Music",
-        views: 97,
-        likes: 19,
-        pinned: true,
-        poster: svgPoster("MUSIC TZ", "#0d9488", "#134e4a"),
-        comments: []
-      },
-      {
-        id: "vid3",
-        handle: "@JaliaTik",
-        soundId: null,
-        mediaId: null,
-        sound: "Trust AI Future Sound",
-        caption: "Ubunifu wa kidijitali na burudani kwa pamoja.",
-        tags: "#JaliaTik #TrustAI",
-        views: 181,
-        likes: 53,
-        pinned: false,
-        poster: svgPoster("TRUST AI", "#7c3aed", "#312e81"),
-        comments: []
-      }
-    ];
-
-    function freshState() {
-      return {
-        isLoggedIn: false,
-        profile: {
-          name: "Trust Music baby 🇹🇿",
-          handle: "@trust.music.baby",
-          bio: "*FOLLOW ME *",
-          avatarDataUrl: "",
-          following: 44,
-          followers: 658,
-          likes: 2428,
-          coins: 250
-        },
-        videos: INITIAL_VIDEOS,
-        likedIds: [],
-        savedIds: [],
-        followingHandles: ["@trust.music.baby"],
-        sounds: [],
-        stories: [],
-        selectedSoundId: null,
-        inbox: [
-          { icon: "❤️", bg: "#ffe4e6", title: "Likes", desc: "Watu waliopenda video zako wataonekana hapa." },
-          { icon: "💬", bg: "#dbeafe", title: "Comments", desc: "Maoni kwenye video zako yataonekana hapa." },
-          { icon: "👤", bg: "#d1fae5", title: "Followers", desc: "Wafuasi wapya wataonekana hapa." }
-        ],
-        dms: [{ fromMe: false, text: "Karibu kwenye JALIA TIK! Unaweza kuandika ujumbe hapa." }],
-        feedMode: "for-you",
-        profileTab: "videos",
-        activeCommentId: null,
-        authMode: "login"
-      };
-    }
-
-    function readState() {
-      try {
-        const raw = localStorage.getItem(DB_KEY) || localStorage.getItem(LEGACY_DB_KEY);
-        if (!raw) return freshState();
-        const p = JSON.parse(raw);
-        const f = freshState();
-        return {
-          ...f,
-          ...p,
-          profile: { ...f.profile, ...(p.profile || {}) },
-          videos: Array.isArray(p.videos) && p.videos.length ? p.videos : f.videos,
-          likedIds: Array.isArray(p.likedIds) ? p.likedIds : [],
-          savedIds: Array.isArray(p.savedIds) ? p.savedIds : [],
-          followingHandles: Array.isArray(p.followingHandles) ? p.followingHandles : f.followingHandles,
-          sounds: Array.isArray(p.sounds) ? p.sounds : [],
-          stories: Array.isArray(p.stories) ? p.stories : [],
-          inbox: Array.isArray(p.inbox) ? p.inbox : f.inbox,
-          dms: Array.isArray(p.dms) ? p.dms : f.dms
-        };
-      } catch {
-        return freshState();
-      }
-    }
-
-    let state = readState();
-    let toastTimer = null;
-    let feedObserver = null;
-    let camStream = null;
-    let camFacing = "user";
-    let videoRecorder = null;
-    let videoChunks = [];
-    let recording = false;
-    let recordedVideoUrl = null;
-    let recordedVideoBlob = null;
-    let audioRecorder = null;
-    let audioChunks = [];
-    let recordingAudio = false;
-    let stagedStoryMediaUrl = null;
-    let stagedStoryMediaBlob = null;
-    let stagedStoryMediaType = "gradient";
-    let selectedTag = "";
-    let filterIdx = 0;
-    let activeAudio = null;
-    let activeAudioId = null;
-    let activeShareVideo = null;
-
-    const FILTERS = [
-      { name: "Normal", css: "none" },
-      { name: "Vivid", css: "contrast(1.22) saturate(1.35)" },
-      { name: "Warm", css: "sepia(0.28) saturate(1.25)" },
-      { name: "Cool", css: "hue-rotate(15deg) saturate(1.15)" },
-      { name: "B&W", css: "grayscale(1) contrast(1.15)" }
-    ];
-
-    function persistState() {
-      try {
-        const safeVideos = state.videos.map((v) => {
-          const item = { ...v };
-          if (item.videoUrl && item.videoUrl.startsWith("blob:")) delete item.videoUrl;
-          return item;
-        });
-        const safeStories = state.stories.map((s) => {
-          const item = { ...s };
-          if (item.mediaUrl && item.mediaUrl.startsWith("blob:")) delete item.mediaUrl;
-          return item;
-        });
-        const payload = JSON.stringify({ ...state, videos: safeVideos, stories: safeStories });
-        localStorage.setItem(DB_KEY, payload);
-        localStorage.setItem(LEGACY_DB_KEY, payload);
-      } catch (e) {
-        console.warn("Persist error:", e);
-      }
-    }
-
-    function openMediaDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_AUDIO)) db.createObjectStore(STORE_AUDIO, { keyPath: "id" });
-          if (!db.objectStoreNames.contains(STORE_MEDIA)) db.createObjectStore(STORE_MEDIA, { keyPath: "id" });
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function idbPut(storeName, id, blob) {
-      if (!id || !blob) return;
-      const db = await openMediaDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, "readwrite");
-        tx.objectStore(storeName).put({ id, blob });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function idbGet(storeName, id) {
-      if (!id) return null;
-      const db = await openMediaDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, "readonly");
-        const req = tx.objectStore(storeName).get(id);
-        req.onsuccess = () => resolve(req.result ? req.result.blob : null);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function idbDelete(storeName, id) {
-      if (!id) return;
-      const db = await openMediaDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, "readwrite");
-        tx.objectStore(storeName).delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function resolveVideoSrc(vid) {
-      if (vid.videoUrl) return vid.videoUrl;
-      if (vid.mediaId) {
-        const blob = await idbGet(STORE_MEDIA, vid.mediaId);
-        if (blob) {
-          vid.videoUrl = URL.createObjectURL(blob);
-          return vid.videoUrl;
-        }
-      }
-      return "";
-    }
-
-    async function resolveStoryMediaSrc(st) {
-      if (st.mediaUrl) return st.mediaUrl;
-      if (st.mediaId) {
-        const blob = await idbGet(STORE_MEDIA, st.mediaId);
-        if (blob) {
-          st.mediaUrl = URL.createObjectURL(blob);
-          return st.mediaUrl;
-        }
-      }
-      return "";
-    }
-
-    function showToast(text) {
-      const el = document.getElementById("toast-bar");
-      if (!el) return;
-      el.textContent = text;
-      el.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
-    }
-
-    function needLogin(action) {
-      if (state.isLoggedIn) return true;
-      showToast(action ? `Ingia kwanza ili ${action}.` : "Tafadhali ingia kwenye akaunti yako kwanza.");
-      openAuth("login");
-      return false;
-    }
-
-    function stopPlayingAudio() {
-      if (activeAudio) {
-        activeAudio.pause();
-        activeAudio = null;
-      }
-      activeAudioId = null;
-    }
-
-    function pauseAllFeedVideos() {
-      document.querySelectorAll("#feed-list video").forEach((v) => v.pause());
-    }
-
-    async function playSoundById(soundId, fallbackLabel) {
-      if (!soundId) {
-        showToast(`♪ ${fallbackLabel || "Sauti Yangu"}`);
-        return;
-      }
-      if (activeAudioId === soundId && activeAudio) {
-        stopPlayingAudio();
-        showToast("Sauti imesimamishwa");
-        return;
-      }
-      stopPlayingAudio();
-      const blob = await idbGet(STORE_AUDIO, soundId);
-      if (!blob) {
-        showToast(`♪ ${fallbackLabel || "Sauti Yangu"}`);
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      const a = new Audio(url);
-      activeAudio = a;
-      activeAudioId = soundId;
-      a.play().catch(() => {});
-      a.onended = () => {
-        URL.revokeObjectURL(url);
-        if (activeAudioId === soundId) {
-          activeAudio = null;
-          activeAudioId = null;
-        }
-      };
-      showToast(`Inacheza: ${fallbackLabel || "Sauti yako"}`);
-    }
-
-    function openQuickSearch() {
-      switchScreen("discover");
-      setTimeout(() => {
-        const inp = document.getElementById("discover-search");
-        if (inp) {
-          inp.focus();
-          inp.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-      }, 120);
-    }
-
-    function switchScreen(screen) {
-      if (screen !== "camera") stopCam();
-      if (screen !== "home") {
-        pauseAllFeedVideos();
-        stopPlayingAudio();
-      }
-      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-      document.getElementById(`screen-${screen}`)?.classList.add("active");
-      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-      document.getElementById(`nav-${screen}`)?.classList.add("active");
-
-      const bar = document.getElementById("bottom-bar");
-      if (bar) {
-        bar.style.display = screen === "camera" ? "none" : "grid";
-        bar.classList.toggle("home-dark", screen === "home");
-      }
-
-      if (screen === "home") {
-        renderStoriesStrip();
-        renderFeed();
-      }
-      if (screen === "discover") renderDiscover();
-      if (screen === "camera") enableCamera();
-      if (screen === "inbox") renderInbox();
-      if (screen === "profile") renderProfile();
-    }
-
-    /* PHOTO POSTING WITH PROGRESS & LOCALSTORAGE */
-    async function handlePostPhoto() {
-      const btn = document.getElementById("photo-post-btn");
-      if (btn) btn.disabled = true;
-      await postPhotoWithStatus(
-        "photo-file-input",
-        "photo-caption-input",
-        "photo-upload-status",
-        "photo-posts-list",
-        "photo-progress-wrap",
-        "photo-progress-bar"
-      );
-      if (btn) btn.disabled = false;
-    }
-
-    async function postPhotoWithStatus(fileInputId, captionInputId, statusElId, listElId, progWrapId, progBarId) {
-      const fileInput = document.getElementById(fileInputId);
-      const captionInput = document.getElementById(captionInputId);
-      const statusEl = document.getElementById(statusElId);
-      const progWrap = document.getElementById(progWrapId);
-      const progBar = document.getElementById(progBarId);
-      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-      const caption = captionInput ? captionInput.value.trim() : "";
-
-      if (!file) {
-        if (statusEl) statusEl.textContent = "Chagua picha kwanza kabla ya kupost.";
-        showToast("Chagua picha kwanza.");
-        return;
-      }
-
-      if (!file.type.startsWith("image/")) {
-        if (statusEl) statusEl.textContent = "Faili ulilochagua si picha.";
-        showToast("Chagua faili la picha.");
-        return;
-      }
-
-      if (file.size > 3 * 1024 * 1024) {
-        if (statusEl) statusEl.textContent = "Picha ni kubwa sana (tumia chini ya 3 MB).";
-        showToast("Picha izidi 3 MB.");
-        return;
-      }
-
-      const trustCheck = checkTrustClient(caption);
-      if (!trustCheck.ok) {
-        if (statusEl) statusEl.textContent = "TRUST AI imezuia maelezo: " + trustCheck.reasons[0];
-        showToast("Maelezo yamezuiwa na TRUST AI.");
-        return;
-      }
-
-      if (progWrap) progWrap.classList.add("active");
-      if (progBar) progBar.style.width = "10%";
-      if (statusEl) statusEl.textContent = "Inapakia picha... 10%";
-
-      try {
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onprogress = (ev) => {
-            if (ev.lengthComputable) {
-              const pct = Math.min(90, Math.max(10, Math.round((ev.loaded / ev.total) * 90)));
-              if (progBar) progBar.style.width = pct + "%";
-              if (statusEl) statusEl.textContent = `Inapakia picha... ${pct}%`;
-            }
-          };
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error("Imeshindwa kusoma picha."));
-          reader.readAsDataURL(file);
-        });
-
-        const savedPosts = JSON.parse(localStorage.getItem(PHOTO_POSTS_KEY) || "[]");
-        savedPosts.unshift({
-          id: "photo_" + Date.now(),
-          author: state.profile.handle || "@trust.music.baby",
-          image: dataUrl,
-          caption: caption || "Picha mpya ya JALIA TIK 🇹🇿",
-          createdAt: new Date().toLocaleTimeString()
-        });
-
-        localStorage.setItem(PHOTO_POSTS_KEY, JSON.stringify(savedPosts));
-        if (progBar) progBar.style.width = "100%";
-        if (statusEl) statusEl.textContent = "Picha imepakiwa na kuhifadhiwa ✓";
-        if (captionInput) captionInput.value = "";
-        if (fileInput) fileInput.value = "";
-
-        renderSavedPhotos(listElId);
-        showToast("Picha imepakiwa na kuhifadhiwa ✓");
-      } catch (err) {
-        if (statusEl) {
-          statusEl.textContent = "Imeshindwa kuhifadhi picha (huenda storage imejaa): " + err.message;
-        }
-        showToast("Imeshindwa kuhifadhi picha.");
-      } finally {
-        setTimeout(() => {
-          if (progWrap) progWrap.classList.remove("active");
-          if (progBar) progBar.style.width = "0%";
-        }, 1200);
-      }
-    }
-
-    function renderSavedPhotos(listElId) {
-      const box = document.getElementById(listElId);
-      if (!box) return;
-      let posts = [];
-      try {
-        posts = JSON.parse(localStorage.getItem(PHOTO_POSTS_KEY) || "[]");
-      } catch {
-        posts = [];
-      }
-      if (!posts.length) {
-        box.innerHTML = "";
-        return;
-      }
-      box.innerHTML = posts
-        .map(
-          (p) =>
-            `<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">
-              <div style="font-size:11.5px;font-weight:700;color:#0f766e;margin-bottom:4px;">${escHtml(p.author || "@trust.music.baby")} • ${escHtml(p.createdAt || "")}</div>
-              <img src="${escHtml(p.image)}" alt="" style="width:100%;max-height:320px;object-fit:cover;border-radius:10px;display:block;" />
-              <div style="font-size:13px;color:#0f172a;margin-top:6px;">${escHtml(p.caption)}</div>
-            </div>`
-        )
-        .join("");
-    }
-
-    /* STORIES */
-    function renderStoriesStrip() {
-      const strip = document.getElementById("stories-strip");
-      if (!strip) return;
-      strip.textContent = "";
-
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "story-bubble-item";
-      addBtn.onclick = () => openStoryComposer();
-      addBtn.innerHTML = `
-        <span class="story-avatar-ring add-ring">
-          <span class="story-avatar-inner">♪</span>
-          <span class="story-plus-tag">+</span>
-        </span>
-        <span class="story-label">Your Story</span>
-      `;
-      strip.appendChild(addBtn);
-
-      state.stories.forEach((st) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "story-bubble-item";
-        btn.onclick = () => openStoryViewer(st);
-        const initial = ((st.author || "T").replace(/^@/, "")[0] || "T").toUpperCase();
-        btn.innerHTML = `
-          <span class="story-avatar-ring">
-            <span class="story-avatar-inner">${escHtml(initial)}</span>
-          </span>
-          <span class="story-label">${escHtml(st.text || "Story")}</span>
-        `;
-        strip.appendChild(btn);
-      });
-    }
-
-    function openStoryComposer() {
-      updateStorySoundLabel();
-      document.getElementById("story-text-input").value = "";
-      document.getElementById("story-modal")?.classList.add("open");
-    }
-
-    function closeStoryComposer() {
-      document.getElementById("story-modal")?.classList.remove("open");
-    }
-
-    function onStoryMediaPicked(e) {
-      const f = e.target?.files?.[0];
-      if (!f) return;
-      if (stagedStoryMediaUrl) URL.revokeObjectURL(stagedStoryMediaUrl);
-      stagedStoryMediaBlob = f;
-      stagedStoryMediaUrl = URL.createObjectURL(f);
-      stagedStoryMediaType = f.type.startsWith("video/") ? "video" : "image";
-      showToast(`Media imechaguliwa: ${f.name}`);
-      e.target.value = "";
-    }
-
-    function updateStorySoundLabel() {
-      const chosen = state.sounds.find((s) => s.id === state.selectedSoundId);
-      const lbl = document.getElementById("story-chosen-sound");
-      if (lbl) lbl.textContent = chosen ? `♪ Sauti: ${chosen.title}` : "♪ Sauti: Chagua au rekodi";
-    }
-
-    async function publishStory() {
-      const txt = document.getElementById("story-text-input")?.value.trim() || "Story yangu ya JALIA TIK";
-      const chosen = state.sounds.find((s) => s.id === state.selectedSoundId);
-      const palette = ["#7c3aed", "#0d9488", "#be123c", "#b45309"];
-      const mediaId = stagedStoryMediaBlob ? "stm_" + Date.now() : null;
-      if (mediaId && stagedStoryMediaBlob) await idbPut(STORE_MEDIA, mediaId, stagedStoryMediaBlob);
-
-      state.stories.unshift({
-        id: "sty_" + Date.now(),
-        author: state.profile.handle,
-        text: txt,
-        soundId: chosen ? chosen.id : null,
-        soundName: chosen ? chosen.title : "Sauti Yangu",
-        mediaId,
-        mediaUrl: stagedStoryMediaUrl,
-        mediaType: stagedStoryMediaBlob ? stagedStoryMediaType : "gradient",
-        color: palette[state.stories.length % palette.length]
-      });
-
-      stagedStoryMediaUrl = null;
-      stagedStoryMediaBlob = null;
-      stagedStoryMediaType = "gradient";
-      persistState();
-      closeStoryComposer();
-      renderStoriesStrip();
-      showToast("Story imechapishwa pamoja na sauti!");
-    }
-
-    async function openStoryViewer(st) {
-      const modal = document.getElementById("story-viewer");
-      const stage = document.getElementById("sv-stage");
-      const capEl = document.getElementById("sv-caption-overlay");
-      document.getElementById("sv-author").textContent = st.author || state.profile.handle;
-      document.getElementById("sv-sound-name").textContent = `♪ ${st.soundName || "Sauti Yangu"}`;
-      if (capEl) capEl.textContent = st.text || "";
-
-      stage.querySelectorAll(".sv-media-bg").forEach((el) => el.remove());
-      stage.style.background = st.color || "#18181b";
-
-      const srcUrl = await resolveStoryMediaSrc(st);
-      if (srcUrl) {
-        if (st.mediaType === "video") {
-          const v = document.createElement("video");
-          v.className = "sv-media-bg";
-          v.src = srcUrl;
-          v.autoplay = true;
-          v.playsInline = true;
-          v.loop = true;
-          v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;";
-          stage.prepend(v);
-        } else {
-          const img = document.createElement("img");
-          img.className = "sv-media-bg";
-          img.src = srcUrl;
-          img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;";
-          stage.prepend(img);
-        }
-      }
-
-      modal?.classList.add("open");
-      if (st.soundId) await playSoundById(st.soundId, st.soundName);
-    }
-
-    function closeStoryViewer() {
-      stopPlayingAudio();
-      document.getElementById("story-viewer")?.classList.remove("open");
-    }
-
-    /* FEED & SHARE */
-    function setFeedMode(mode) {
-      state.feedMode = mode;
-      document.getElementById("ftab-for-you")?.classList.toggle("active", mode === "for-you");
-      document.getElementById("ftab-following")?.classList.toggle("active", mode === "following");
-      renderFeed();
-    }
-
-    function triggerHeartPop() {
-      const h = document.getElementById("double-heart");
-      if (!h) return;
-      h.classList.add("show");
-      setTimeout(() => h.classList.remove("show"), 550);
-    }
-
-    function buildShareUrl(vid) {
-      const base = `${window.location.origin}${window.location.pathname}`;
-      return vid ? `${base}?vid=${encodeURIComponent(vid.id)}` : base;
-    }
-
-    function buildShareText(vid) {
-      if (!vid) return `Tazama ${state.profile.name} (${state.profile.handle}) kwenye JALIA TIK 🇹🇿`;
-      return `${vid.handle}: ${vid.caption} ${vid.tags || ""} — JALIA TIK 🇹🇿`.trim();
-    }
-
-    function openShareSheet(vid) {
-      if (!needLogin("kushiriki video")) return;
-      activeShareVideo = vid || null;
-      const titleEl = document.getElementById("share-sheet-title");
-      const bodyEl = document.getElementById("share-sheet-body");
-      if (!bodyEl) return;
-      if (titleEl) titleEl.textContent = vid ? `Shiriki Video ya ${vid.handle}` : "Shiriki JALIA TIK";
-
-      const shareUrl = buildShareUrl(vid);
-      const shareText = buildShareText(vid);
-      const encodedText = encodeURIComponent(`${shareText} ${shareUrl}`);
-      const encodedUrl = encodeURIComponent(shareUrl);
-      const encodedTitle = encodeURIComponent(vid ? `Video ya ${vid.handle}` : "JALIA TIK 🇹🇿");
-
-      const apps = [
-        { label: "WhatsApp", icon: "💬", bg: "linear-gradient(135deg, #22c55e, #15803d)", onClick: () => window.open(`https://wa.me/?text=${encodedText}`, "_blank", "noopener") },
-        { label: "Status", icon: "🟢", bg: "linear-gradient(135deg, #10b981, #047857)", onClick: () => window.open(`https://api.whatsapp.com/send?text=${encodedText}`, "_blank", "noopener") },
-        { label: "Telegram", icon: "✈️", bg: "linear-gradient(135deg, #38bdf8, #0284c7)", onClick: () => window.open(`https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent(shareText)}`, "_blank", "noopener") },
-        { label: "Facebook", icon: "f", bg: "linear-gradient(135deg, #3b82f6, #1d4ed8)", onClick: () => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, "_blank", "noopener") },
-        { label: "X / Twitter", icon: "𝕏", bg: "linear-gradient(135deg, #334155, #0f172a)", onClick: () => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodedUrl}`, "_blank", "noopener") },
-        { label: "SMS", icon: "📩", bg: "linear-gradient(135deg, #f59e0b, #d97706)", onClick: () => { window.location.href = `sms:?body=${encodedText}`; } },
-        { label: "Email", icon: "✉️", bg: "linear-gradient(135deg, #6366f1, #4338ca)", onClick: () => { window.location.href = `mailto:?subject=${encodedTitle}&body=${encodedText}`; } },
-        {
-          label: "Copy Link",
-          icon: "🔗",
-          bg: "linear-gradient(135deg, #ec4899, #be185d)",
-          onClick: async () => {
-            if (navigator.clipboard?.writeText) {
-              try { await navigator.clipboard.writeText(shareUrl); } catch {}
-            }
-            showToast("Kiungo kimenakiliwa!");
-            closeShareSheet();
-          }
-        }
-      ];
-
-      bodyEl.textContent = "";
-      const grid = document.createElement("div");
-      grid.className = "share-grid";
-      apps.forEach((app) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "share-option-btn";
-        btn.innerHTML = `<span class="share-option-icon" style="background:${app.bg};">${escHtml(app.icon)}</span><span class="share-option-label">${escHtml(app.label)}</span>`;
-        btn.onclick = app.onClick;
-        grid.appendChild(btn);
-      });
-      bodyEl.appendChild(grid);
-
-      const extraList = document.createElement("div");
-      extraList.className = "share-action-list";
-
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        const sysBtn = document.createElement("button");
-        sysBtn.type = "button";
-        sysBtn.className = "share-row-btn";
-        sysBtn.innerHTML = `<span>📱 Menyu ya Simu (Apps Nyingine)</span><span>›</span>`;
-        sysBtn.onclick = async () => {
-          try {
-            await navigator.share({ title: vid ? `Video ya ${vid.handle} — JALIA TIK` : "JALIA TIK 🇹🇿", text: shareText, url: shareUrl });
-            showToast("Imeshirikishwa!");
-            closeShareSheet();
-          } catch (err) {
-            if (err && err.name !== "AbortError") showToast("Imeshindwa kufungua menyu ya simu.");
-          }
-        };
-        extraList.appendChild(sysBtn);
-      }
-
-      if (vid) {
-        const saveBtn = document.createElement("button");
-        saveBtn.type = "button";
-        saveBtn.className = "share-row-btn";
-        const isSaved = state.savedIds.includes(vid.id);
-        saveBtn.innerHTML = `<span>${isSaved ? "🔖 Ipo Kwenye Saved" : "📑 Hifadhi Kwenye Saved"}</span><span>›</span>`;
-        saveBtn.onclick = () => {
-          toggleSave(vid.id);
-          closeShareSheet();
-        };
-        extraList.appendChild(saveBtn);
-
-        const dmBtn = document.createElement("button");
-        dmBtn.type = "button";
-        dmBtn.className = "share-row-btn";
-        dmBtn.innerHTML = `<span>✉️ Tuma Kwenye DM / Inbox</span><span>›</span>`;
-        dmBtn.onclick = () => {
-          closeShareSheet();
-          state.dms.push({ fromMe: true, text: `Nimeshiriki video ya ${vid.handle}: "${vid.caption}" (${shareUrl})` });
-          persistState();
-          openDmSheet();
-          showToast("Imetumwa kwenye DM!");
-        };
-        extraList.appendChild(dmBtn);
-      }
-
-      bodyEl.appendChild(extraList);
-      document.getElementById("backdrop-share")?.classList.add("open");
-      document.getElementById("share-sheet")?.classList.add("open");
-    }
-
-    function closeShareSheet() {
-      document.getElementById("share-sheet")?.classList.remove("open");
-      document.getElementById("backdrop-share")?.classList.remove("open");
-      activeShareVideo = null;
-    }
-
-    function shareVideo(vid) {
-      openShareSheet(vid);
-    }
-
-    function shareMyProfile() {
-      openShareSheet(null);
-    }
-
-    async function renderFeed() {
-      const list = document.getElementById("feed-list");
-      const chip = document.getElementById("home-user-chip");
-      if (!list) return;
-      if (chip) chip.textContent = state.isLoggedIn ? state.profile.handle : "Kwa ajili yako";
-      if (feedObserver) {
-        feedObserver.disconnect();
-        feedObserver = null;
-      }
-
-      const items =
-        state.feedMode === "following"
-          ? state.videos.filter((v) => state.followingHandles.includes(v.handle))
-          : state.videos;
-
-      list.textContent = "";
-      if (!items.length) {
-        list.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#94a3b8;padding:20px;text-align:center;">Bado huna video za watu unaowafuata.</div>`;
-        return;
-      }
-
-      for (const vid of items) {
-        const slide = document.createElement("article");
-        slide.className = "video-slide";
-        slide.ondblclick = () => {
-          if (!needLogin("kupenda video")) return;
-          if (!state.likedIds.includes(vid.id)) toggleLike(vid.id);
-          triggerHeartPop();
-        };
-
-        const resolvedSrc = await resolveVideoSrc(vid);
-        if (resolvedSrc) {
-          const vEl = document.createElement("video");
-          vEl.src = resolvedSrc;
-          vEl.controls = true;
-          vEl.playsInline = true;
-          vEl.loop = true;
-          slide.appendChild(vEl);
-        } else {
-          const img = document.createElement("img");
-          img.className = "poster-media";
-          img.src = vid.poster || "";
-          img.alt = vid.caption || "";
-          slide.appendChild(img);
-        }
-
-        const grad = document.createElement("div");
-        grad.className = "video-gradient";
-        slide.appendChild(grad);
-
-        const isFollowing = state.followingHandles.includes(vid.handle);
-        const meta = document.createElement("div");
-        meta.className = "video-meta";
-        meta.innerHTML = `
-          <div class="creator-row">
-            <span class="video-handle">${escHtml(vid.handle)}</span>
-            <button type="button" class="follow-pill-btn ${isFollowing ? "following" : ""}" id="fbtn-${escHtml(vid.id)}">${isFollowing ? "Following ✓" : "+ Follow"}</button>
-          </div>
-          <div class="video-caption">${escHtml(vid.caption)}</div>
-          <div class="video-tags">${escHtml(vid.tags || "#JaliaTik")}</div>
-        `;
-
-        const sndBtn = document.createElement("button");
-        sndBtn.type = "button";
-        sndBtn.className = "sound-ticker";
-        sndBtn.textContent = `♪ ${vid.sound || "JALIA Original Sound"}`;
-        sndBtn.onclick = (e) => {
-          e.stopPropagation();
-          playSoundById(vid.soundId, vid.sound);
-        };
-        meta.appendChild(sndBtn);
-        slide.appendChild(meta);
-
-        const liked = state.likedIds.includes(vid.id);
-        const saved = state.savedIds.includes(vid.id);
-        const actions = document.createElement("div");
-        actions.className = "video-actions";
-
-        const likeBtn = document.createElement("button");
-        likeBtn.type = "button";
-        likeBtn.className = "action-btn";
-        likeBtn.innerHTML = `<span class="action-icon">${liked ? "❤️" : "🤍"}</span><span class="action-count">${vid.likes || 0}</span>`;
-        likeBtn.onclick = (e) => { e.stopPropagation(); toggleLike(vid.id); };
-
-        const cmtBtn = document.createElement("button");
-        cmtBtn.type = "button";
-        cmtBtn.className = "action-btn";
-        cmtBtn.innerHTML = `<span class="action-icon">💬</span><span class="action-count">${vid.comments?.length || 0}</span>`;
-        cmtBtn.onclick = (e) => { e.stopPropagation(); openComments(vid.id); };
-
-        const saveBtn = document.createElement("button");
-        saveBtn.type = "button";
-        saveBtn.className = "action-btn";
-        saveBtn.innerHTML = `<span class="action-icon">${saved ? "🔖" : "📑"}</span><span class="action-count">${saved ? "Saved" : "Save"}</span>`;
-        saveBtn.onclick = (e) => { e.stopPropagation(); toggleSave(vid.id); };
-
-        const shareBtn = document.createElement("button");
-        shareBtn.type = "button";
-        shareBtn.className = "action-btn";
-        shareBtn.innerHTML = `<span class="action-icon">↗</span><span class="action-count">Share</span>`;
-        shareBtn.onclick = (e) => { e.stopPropagation(); openShareSheet(vid); };
-
-        const discBtn = document.createElement("button");
-        discBtn.type = "button";
-        discBtn.className = "disc-spin";
-        discBtn.textContent = "♪";
-        discBtn.onclick = (e) => { e.stopPropagation(); playSoundById(vid.soundId, vid.sound); };
-
-        actions.appendChild(likeBtn);
-        actions.appendChild(cmtBtn);
-        actions.appendChild(saveBtn);
-        actions.appendChild(shareBtn);
-        actions.appendChild(discBtn);
-        slide.appendChild(actions);
-        list.appendChild(slide);
-
-        const fBtn = slide.querySelector(`#fbtn-${CSS.escape(vid.id)}`);
-        if (fBtn) fBtn.onclick = (e) => { e.stopPropagation(); toggleFollow(vid.handle); };
-      }
-
-      feedObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const v = entry.target.querySelector("video");
-            if (v && !entry.isIntersecting) v.pause();
-          });
-        },
-        { threshold: 0.5 }
-      );
-      list.querySelectorAll(".video-slide").forEach((s) => feedObserver.observe(s));
-    }
-
-    function toggleFollow(handle) {
-      if (!needLogin("kumfuata mtumiaji")) return;
-      const idx = state.followingHandles.indexOf(handle);
-      if (idx >= 0) {
-        state.followingHandles.splice(idx, 1);
-        state.profile.following = Math.max(0, (state.profile.following || 1) - 1);
-        showToast(`Umeacha kumfuata ${handle}`);
-      } else {
-        state.followingHandles.push(handle);
-        state.profile.following = (state.profile.following || 0) + 1;
-        state.inbox.unshift({ icon: "👤", bg: "#d1fae5", title: "Following mpya", desc: `Umeanza kumfuata ${handle}.` });
-        showToast(`Unamfuata ${handle}`);
-      }
-      persistState();
-      renderFeed();
-    }
-
-    function toggleLike(id) {
-      if (!needLogin("kupenda video")) return;
-      const vid = state.videos.find((v) => v.id === id);
-      if (!vid) return;
-      const idx = state.likedIds.indexOf(id);
-      if (idx >= 0) {
-        state.likedIds.splice(idx, 1);
-        vid.likes = Math.max(0, (vid.likes || 1) - 1);
-        state.profile.likes = Math.max(0, (state.profile.likes || 1) - 1);
-      } else {
-        state.likedIds.push(id);
-        vid.likes = (vid.likes || 0) + 1;
-        state.profile.likes = (state.profile.likes || 0) + 1;
-        state.inbox.unshift({ icon: "❤️", bg: "#ffe4e6", title: "Like mpya", desc: `${state.profile.handle} amependa video ya ${vid.handle}.` });
-      }
-      persistState();
-      renderFeed();
-    }
-
-    function toggleSave(id) {
-      if (!needLogin("kuhifadhi video")) return;
-      const idx = state.savedIds.indexOf(id);
-      if (idx >= 0) {
-        state.savedIds.splice(idx, 1);
-        showToast("Imeondolewa kwenye Saved");
-      } else {
-        state.savedIds.push(id);
-        showToast("Imehifadhiwa kwenye Saved");
-      }
-      persistState();
-      renderFeed();
-    }
-
-    function openComments(id) {
-      if (!needLogin("kuona au kuandika maoni")) return;
-      state.activeCommentId = id;
-      const vid = state.videos.find((v) => v.id === id);
-      document.getElementById("comment-sheet-title").textContent = `Comments (${vid?.comments?.length || 0})`;
-      const list = document.getElementById("comment-sheet-list");
-      list.textContent = "";
-      const cs = vid?.comments || [];
-      if (!cs.length) {
-        list.innerHTML = `<div style="text-align:center;color:#6b7280;padding:20px;">Bado hakuna maoni.</div>`;
-      } else {
-        cs.forEach((c) => {
-          const d = document.createElement("div");
-          d.className = "msg-bubble";
-          d.innerHTML = `<strong style="font-size:12px;color:#4f46e5;">${escHtml(c.author)}</strong><div>${escHtml(c.text)}</div>`;
-          list.appendChild(d);
-        });
-      }
-      document.getElementById("backdrop-comments")?.classList.add("open");
-      document.getElementById("comment-sheet")?.classList.add("open");
-    }
-
-    function closeCommentSheet() {
-      document.getElementById("comment-sheet")?.classList.remove("open");
-      document.getElementById("backdrop-comments")?.classList.remove("open");
-    }
-
-    function sendComment(e) {
-      e.preventDefault();
-      if (!needLogin("kuandika maoni")) return;
-      const inp = document.getElementById("comment-sheet-input");
-      const txt = inp?.value.trim();
-      if (!txt || !state.activeCommentId) return;
-      const check = checkTrustClient(txt);
-      if (!check.ok) {
-        showToast("TRUST AI imezuia: " + check.reasons[0]);
-        return;
-      }
-      const vid = state.videos.find((v) => v.id === state.activeCommentId);
-      if (!vid) return;
-      vid.comments = vid.comments || [];
-      vid.comments.push({ author: state.profile.handle, text: txt });
-      state.inbox.unshift({ icon: "💬", bg: "#dbeafe", title: "Maoni mapya", desc: `${state.profile.handle}: "${txt}"` });
-      inp.value = "";
-      persistState();
-      openComments(vid.id);
-    }
-
-    /* DISCOVER */
-    function pickTag(tag, btn) {
-      selectedTag = tag.toLowerCase();
-      document.querySelectorAll(".tag-pill").forEach((p) => p.classList.remove("active"));
-      btn?.classList.add("active");
-      renderDiscover();
-    }
-
-    function makeGridTile(vid) {
-      const tile = document.createElement("div");
-      tile.className = "grid-tile";
-      tile.onclick = () => {
-        vid.views = (Number(vid.views) || 0) + 1;
-        persistState();
-        switchScreen("home");
-      };
-      if (vid.videoUrl) {
-        const vEl = document.createElement("video");
-        vEl.src = vid.videoUrl;
-        vEl.muted = true;
-        tile.appendChild(vEl);
-      } else {
-        const img = document.createElement("img");
-        img.src = vid.poster || "";
-        img.alt = vid.caption || "";
-        tile.appendChild(img);
-      }
-      if (vid.pinned) {
-        const pin = document.createElement("span");
-        pin.className = "pinned-tag";
-        pin.textContent = "Pinned";
-        tile.appendChild(pin);
-      }
-      const views = document.createElement("span");
-      views.className = "views-tag";
-      views.textContent = `▷ ${vid.views || vid.likes || 0}`;
-      tile.appendChild(views);
-      return tile;
-    }
-
-    async function deleteVideoById(vidId) {
-      const vid = state.videos.find((v) => v.id === vidId);
-      if (!vid) return;
-      if (vid.mediaId) await idbDelete(STORE_MEDIA, vid.mediaId);
-      state.videos = state.videos.filter((v) => v.id !== vidId);
-      state.likedIds = state.likedIds.filter((id) => id !== vidId);
-      state.savedIds = state.savedIds.filter((id) => id !== vidId);
-      persistState();
-      renderDiscover();
-      renderProfileGrid();
-      showToast("Video imefutwa.");
-    }
-
-    function getKnownCreators() {
-      const map = new Map();
-      const addCreator = (rawHandle, displayName, role) => {
-        const handle = rawHandle && rawHandle.startsWith("@") ? rawHandle : `@${rawHandle || "mtumiaji"}`;
-        const key = handle.toLowerCase();
-        if (!map.has(key)) {
-          map.set(key, { handle, name: displayName || handle.replace(/^@/, ""), role: role || "Msanii", videoCount: 0 });
-        }
-        return map.get(key);
-      };
-      addCreator("@trust.music.baby", state.profile.name || "Trust Music baby 🇹🇿", "Msanii • Music TZ");
-      addCreator("@JaliaTik", "JALIA TIK Official", "Jukwaa Rasmi");
-      if (state.isLoggedIn && state.profile.handle) addCreator(state.profile.handle, state.profile.name, "Akaunti Yako");
-      state.videos.forEach((v) => {
-        const c = addCreator(v.handle, v.handle.replace(/^@/, ""), "Mtayarishaji Video");
-        c.videoCount += 1;
-      });
-      return Array.from(map.values());
-    }
-
-    function renderDiscover() {
-      renderSavedPhotos("photo-posts-list");
-      const searchInp = document.getElementById("discover-search");
-      const q = (searchInp?.value || "").trim().toLowerCase();
-      const grid = document.getElementById("discover-grid");
-      if (!grid) return;
-
-      let peopleBox = document.getElementById("discover-people-box");
-      if (!peopleBox) {
-        peopleBox = document.createElement("div");
-        peopleBox.id = "discover-people-box";
-        peopleBox.style.cssText = "padding:0 12px 10px;display:flex;flex-direction:column;gap:8px;";
-        grid.parentNode.insertBefore(peopleBox, grid);
-      }
-      peopleBox.textContent = "";
-
-      const creators = getKnownCreators().filter((c) => {
-        if (!q) return true;
-        const cleanQ = q.replace(/^@+/, "");
-        return c.handle.toLowerCase().includes(q) || c.handle.toLowerCase().includes(cleanQ) || c.name.toLowerCase().includes(q);
-      });
-
-      if (creators.length) {
-        const titleRow = document.createElement("div");
-        titleRow.style.cssText = "font-size:12px;font-weight:800;color:#0f766e;display:flex;justify-content:space-between;align-items:center;";
-        titleRow.innerHTML = `<span>👤 Watu &amp; Wasanii (${creators.length})</span><span style="font-size:11px;color:#64748b;">Gusa kuchuja</span>`;
-        peopleBox.appendChild(titleRow);
-
-        const chipsWrap = document.createElement("div");
-        chipsWrap.style.cssText = "display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;";
-
-        creators.forEach((c) => {
-          const isSelected = q === c.handle.toLowerCase() || q === c.handle.replace(/^@+/, "").toLowerCase();
-          const card = document.createElement("button");
-          card.type = "button";
-          card.style.cssText = `flex-shrink:0;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;border:1px solid ${isSelected ? "#0d9488" : "#99f6e4"};background:${isSelected ? "#0d9488" : "#ffffff"};color:${isSelected ? "#ffffff" : "#0f172a"};cursor:pointer;`;
-          const initial = (c.name.trim()[0] || "W").toUpperCase();
-          card.innerHTML = `
-            <span style="width:26px;height:26px;border-radius:50%;background:${isSelected ? "#134e4a" : "#ccfbf1"};color:${isSelected ? "#fff" : "#0f766e"};display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">${escHtml(initial)}</span>
-            <span style="text-align:left;line-height:1.15;">
-              <div style="font-size:12px;font-weight:800;">${escHtml(c.handle)}</div>
-              <div style="font-size:10px;opacity:0.8;">${escHtml(c.name)} • ${c.videoCount} vid</div>
-            </span>
-          `;
-          card.onclick = () => {
-            if (searchInp) {
-              searchInp.value = isSelected ? "" : c.handle;
-              renderDiscover();
-            }
-          };
-          chipsWrap.appendChild(card);
-        });
-        peopleBox.appendChild(chipsWrap);
-      }
-
-      grid.textContent = "";
-      const cleanQ = q.replace(/^@+/, "");
-      const matches = state.videos.filter((v) => {
-        const hay = `${v.handle} ${v.caption} ${v.tags || ""} ${v.sound || ""}`.toLowerCase();
-        const matchSearch = !q || hay.includes(q) || (cleanQ && hay.includes(cleanQ));
-        const matchTag = !selectedTag || hay.includes(selectedTag);
-        return matchSearch && matchTag;
-      });
-
-      if (!matches.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:24px;font-size:13.5px;">Hakuna video iliyopatikana.</div>`;
-        return;
-      }
-      matches.forEach((v) => grid.appendChild(makeGridTile(v)));
-    }
-
-    /* CAMERA & AUDIO */
-    async function enableCamera() {
-      const vEl = document.getElementById("cam-live-video");
-      const idle = document.getElementById("cam-idle-layer");
-      const statusEl = document.getElementById("cam-status-msg");
-      const setStatus = (msg, notify = false) => {
-        if (statusEl) statusEl.textContent = msg || "";
-        if (notify && msg) showToast(msg);
-      };
-
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setStatus("Kivinjari hiki hakiauni getUserMedia.", true);
-        return;
-      }
-      const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-      if (!window.isSecureContext && !isLocal) {
-        setStatus("Kamera inahitaji HTTPS au localhost (sio file://).", true);
-        return;
-      }
-
-      try {
-        stopCam();
-        setStatus("Inawasha kamera...");
-        let stream = null;
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing } }, audio: true });
-        } catch {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing } }, audio: false });
-        }
-        camStream = stream;
-        if (vEl) {
-          vEl.srcObject = camStream;
-          vEl.muted = true;
-          vEl.style.display = "block";
-          await vEl.play().catch(() => {});
-        }
-        if (idle) idle.style.display = "none";
-        setStatus("");
-      } catch (err) {
-        if (vEl) vEl.style.display = "none";
-        if (idle) idle.style.display = "flex";
-        const code = err?.name || "";
-        if (code === "NotAllowedError" || code === "PermissionDeniedError") setStatus("Ruhusa ya kamera imekataliwa.", true);
-        else if (code === "NotFoundError" || code === "DevicesNotFoundError") setStatus("Hakuna kamera iliyopatikana.", true);
-        else if (code === "NotReadableError" || code === "TrackStartError") setStatus("Kamera inatumiwa na app nyingine.", true);
-        else setStatus(`Imeshindwa kuwasha kamera (${code || "kosa"}).`, true);
-      }
-    }
-
-    function stopCam() {
-      if (camStream) {
-        camStream.getTracks().forEach((t) => t.stop());
-        camStream = null;
-      }
-    }
-
-    function flipCam() {
-      camFacing = camFacing === "user" ? "environment" : "user";
-      enableCamera();
-      showToast("Kamera imegeuzwa");
-    }
-
-    function cycleFilter() {
-      filterIdx = (filterIdx + 1) % FILTERS.length;
-      const f = FILTERS[filterIdx];
-      const vEl = document.getElementById("cam-live-video");
-      const idle = document.getElementById("cam-idle-layer");
-      if (vEl) vEl.style.filter = f.css;
-      if (idle) idle.style.filter = f.css;
-      showToast(`Filter: ${f.name}`);
-    }
-
-    function setDur(btn, lbl) {
-      document.querySelectorAll(".dur-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      showToast(`Hali: ${lbl}`);
-    }
-
-    function toggleRecord() {
-      if (!needLogin("kurekodi video")) return;
-      const ring = document.getElementById("shutter-ring");
-      if (!recording) {
-        if (camStream && typeof MediaRecorder !== "undefined") {
-          try {
-            videoChunks = [];
-            videoRecorder = new MediaRecorder(camStream);
-            videoRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) videoChunks.push(ev.data); };
-            videoRecorder.onstop = () => {
-              const blob = new Blob(videoChunks, { type: "video/webm" });
-              if (recordedVideoUrl) URL.revokeObjectURL(recordedVideoUrl);
-              recordedVideoBlob = blob;
-              recordedVideoUrl = URL.createObjectURL(blob);
-              const vEl = document.getElementById("cam-live-video");
-              if (vEl) {
-                vEl.srcObject = null;
-                vEl.src = recordedVideoUrl;
-                vEl.muted = false;
-                vEl.controls = true;
-                vEl.play().catch(() => {});
-              }
-              openPublishModal(recordedVideoUrl, "Video iliyorekodiwa kwenye Kamera");
-            };
-            videoRecorder.start();
-          } catch {}
-        }
-        recording = true;
-        ring?.classList.add("recording");
-        showToast("Inarekodi... gusa tena kumaliza");
-      } else {
-        recording = false;
-        ring?.classList.remove("recording");
-        if (videoRecorder && videoRecorder.state !== "inactive") videoRecorder.stop();
-        else openPublishModal(recordedVideoUrl, "Video iliyorekodiwa kwenye Kamera");
-      }
-    }
-
-    function exitCamera() {
-      recording = false;
-      document.getElementById("shutter-ring")?.classList.remove("recording");
-      switchScreen("home");
-    }
-
-    function onCamFile(e) {
-      const file = e.target?.files?.[0];
-      if (!file || !needLogin("kuweka video")) return;
-      if (recordedVideoUrl) URL.revokeObjectURL(recordedVideoUrl);
-      recordedVideoBlob = file;
-      recordedVideoUrl = URL.createObjectURL(file);
-      openPublishModal(recordedVideoUrl, `Faili: ${file.name}`);
-      e.target.value = "";
-    }
-
-    function openSoundManager() {
-      renderSoundLibrary();
-      document.getElementById("backdrop-sound")?.classList.add("open");
-      document.getElementById("sound-sheet")?.classList.add("open");
-    }
-
-    function closeSoundManager() {
-      document.getElementById("sound-sheet")?.classList.remove("open");
-      document.getElementById("backdrop-sound")?.classList.remove("open");
-    }
-
-    async function onAudioFilePicked(e) {
-      const f = e.target?.files?.[0];
-      if (!f) return;
-      const id = "snd_up_" + Date.now();
-      const title = f.name.replace(/\.[^/.]+$/, "");
-      await idbPut(STORE_AUDIO, id, f);
-      state.sounds.unshift({ id, title, source: "Uploaded Audio" });
-      state.selectedSoundId = id;
-      persistState();
-      const tester = document.getElementById("audio-tester");
-      if (tester) {
-        tester.src = URL.createObjectURL(f);
-        tester.style.display = "block";
-      }
-      syncSoundLabels();
-      renderSoundLibrary();
-      showToast(`Audio "${title}" imepakiwa!`);
-      e.target.value = "";
-    }
-
-    async function toggleAudioRecord() {
-      const btn = document.getElementById("audio-rec-btn");
-      const st = document.getElementById("audio-rec-state");
-      if (!recordingAudio) {
-        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-          showToast("Kifaa hakiauni kurekodi audio; tumia 'Pakia Sauti'.");
-          return;
-        }
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          audioChunks = [];
-          audioRecorder = new MediaRecorder(stream);
-          audioRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) audioChunks.push(ev.data); };
-          audioRecorder.onstop = async () => {
-            stream.getTracks().forEach((t) => t.stop());
-            const blob = new Blob(audioChunks, { type: "audio/webm" });
-            const id = "snd_rec_" + Date.now();
-            const title = `Sauti Niliyorekodi #${state.sounds.length + 1}`;
-            await idbPut(STORE_AUDIO, id, blob);
-            state.sounds.unshift({ id, title, source: "Recorded Audio" });
-            state.selectedSoundId = id;
-            persistState();
-            const tester = document.getElementById("audio-tester");
-            if (tester) {
-              tester.src = URL.createObjectURL(blob);
-              tester.style.display = "block";
-            }
-            syncSoundLabels();
-            renderSoundLibrary();
-            showToast(`"${title}" imehifadhiwa!`);
-          };
-          audioRecorder.start();
-          recordingAudio = true;
-          if (btn) btn.textContent = "■ Simamisha";
-          if (st) st.textContent = "Inarekodi sauti yako...";
-        } catch {
-          showToast("Ruhusa ya mic haikuruhusiwa.");
-        }
-      } else {
-        recordingAudio = false;
-        if (btn) btn.textContent = "● Rekodi";
-        if (st) st.textContent = "Gusa kurekodi sauti yako";
-        if (audioRecorder && audioRecorder.state !== "inactive") audioRecorder.stop();
-      }
-    }
-
-    function renderSoundLibrary() {
-      const list = document.getElementById("sound-library-list");
-      if (!list) return;
-      list.textContent = "";
-      if (!state.sounds.length) {
-        list.innerHTML = `<div style="font-size:12.5px;color:#64748b;">Bado huna sauti. Pakia au rekodi hapo juu.</div>`;
-        return;
-      }
-      state.sounds.forEach((s) => {
-        const active = state.selectedSoundId === s.id;
-        const row = document.createElement("div");
-        row.className = "sound-track-card" + (active ? " selected" : "");
-        row.innerHTML = `<div><div style="font-weight:700;font-size:13px;">♪ ${escHtml(s.title)}</div><div style="font-size:11px;color:#64748b;">${escHtml(s.source)}</div></div>`;
-        const right = document.createElement("div");
-        right.style.cssText = "display:flex;gap:5px;";
-
-        const playB = document.createElement("button");
-        playB.type = "button";
-        playB.className = "mini-btn";
-        playB.style.background = "#e4e4e7";
-        playB.textContent = "▶";
-        playB.onclick = () => playSoundById(s.id, s.title);
-
-        const pickB = document.createElement("button");
-        pickB.type = "button";
-        pickB.className = "mini-btn";
-        pickB.style.background = active ? "#10b981" : "#18181b";
-        pickB.style.color = "#fff";
-        pickB.textContent = active ? "Imechaguliwa ✓" : "Tumia";
-        pickB.onclick = () => {
-          state.selectedSoundId = s.id;
-          persistState();
-          syncSoundLabels();
-          renderSoundLibrary();
-          showToast(`Sauti imechaguliwa: ${s.title}`);
-        };
-
-        const delB = document.createElement("button");
-        delB.type = "button";
-        delB.className = "mini-btn";
-        delB.style.background = "#fee2e2";
-        delB.style.color = "#b91c1c";
-        delB.textContent = "✕";
-        delB.onclick = async () => {
-          await idbDelete(STORE_AUDIO, s.id);
-          state.sounds = state.sounds.filter((x) => x.id !== s.id);
-          if (state.selectedSoundId === s.id) state.selectedSoundId = null;
-          persistState();
-          syncSoundLabels();
-          renderSoundLibrary();
-        };
-
-        right.appendChild(playB);
-        right.appendChild(pickB);
-        right.appendChild(delB);
-        row.appendChild(right);
-        list.appendChild(row);
-      });
-    }
-
-    function syncSoundLabels() {
-      const chosen = state.sounds.find((s) => s.id === state.selectedSoundId);
-      const text = chosen ? chosen.title : "Add sound";
-      const camLbl = document.getElementById("cam-sound-txt");
-      const pubInfo = document.getElementById("pub-meta-info");
-      const sndCnt = document.getElementById("ui-p-snd-cnt");
-      if (camLbl) camLbl.textContent = text;
-      if (pubInfo) pubInfo.textContent = chosen ? `♪ Sauti: ${chosen.title}` : "Video mpya ya JALIA TIK";
-      if (sndCnt) sndCnt.textContent = String(state.sounds.length);
-      updateStorySoundLabel();
-    }
-
-    /* PUBLISH, INBOX, DM & PROFILE */
-    function openPublishModal(url, info) {
-      if (!needLogin("kuchapisha video")) return;
-      recordedVideoUrl = url || recordedVideoUrl;
-      syncSoundLabels();
-      if (info) document.getElementById("pub-meta-info").textContent = info;
-      document.getElementById("pub-cap-input").value = "";
-      document.getElementById("publish-modal")?.classList.add("open");
-    }
-
-    function closePublishModal() {
-      document.getElementById("publish-modal")?.classList.remove("open");
-    }
-
-    async function publishNewVideo() {
-      const cap = document.getElementById("pub-cap-input")?.value.trim() || "Video mpya kwenye JALIA TIK 🇹🇿";
-      const tags = document.getElementById("pub-tag-input")?.value.trim() || "#JaliaTik #Tanzania";
-      const check = checkTrustClient(`${cap} ${tags}`);
-      if (!check.ok) {
-        showToast("TRUST AI imezuia: " + check.reasons[0]);
-        return;
-      }
-      const chosen = state.sounds.find((s) => s.id === state.selectedSoundId);
-      const palette = [["#f59e0b", "#b45309"], ["#0d9488", "#115e59"], ["#7c3aed", "#4c1d95"], ["#ff2d55", "#9f1239"]];
-      const pair = palette[state.videos.length % palette.length];
-      const mediaId = recordedVideoBlob ? "vidm_" + Date.now() : null;
-      if (mediaId && recordedVideoBlob) await idbPut(STORE_MEDIA, mediaId, recordedVideoBlob);
-
-      state.videos.unshift({
-        id: "vid_" + Date.now(),
-        handle: state.profile.handle,
-        soundId: chosen ? chosen.id : null,
-        sound: chosen ? chosen.title : "JALIA Original Sound",
-        caption: cap,
-        tags,
-        views: 1,
-        likes: 0,
-        pinned: false,
-        mediaId,
-        videoUrl: recordedVideoUrl,
-        poster: svgPoster("JALIA TIK", pair[0], pair[1]),
-        comments: []
-      });
-
-      state.profile.coins = (Number(state.profile.coins) || 0) + 15;
-      state.inbox.unshift({ icon: "🎬", bg: "#fef3c7", title: "Video imechapishwa (+15 Coins)", desc: `${state.profile.handle}: "${cap}"` });
-      recordedVideoUrl = null;
-      recordedVideoBlob = null;
-      persistState();
-      closePublishModal();
-      showToast("Video imechapishwa! (+15 Coins)");
-      switchScreen("home");
-    }
-
-    function renderInbox() {
-      const list = document.getElementById("inbox-list");
-      if (!list) return;
-      list.textContent = "";
-
-      const summaryCard = document.createElement("div");
-      summaryCard.className = "inbox-card";
-      summaryCard.innerHTML = `
-        <div class="inbox-left">
-          <span class="inbox-icon-box" style="background:#fef3c7;">♪</span>
-          <div>
-            <div style="font-weight:700;font-size:14.5px;color:#1e1b4b;">Sauti, Stories &amp; Wallet</div>
-            <div style="font-size:12px;color:#4b5563;margin-top:2px;">Sauti: ${state.sounds.length} • Stories: ${state.stories.length} • Coins: ${state.profile.coins || 0}</div>
-          </div>
-        </div>
-        <button type="button" class="dm-btn" onclick="openSoundManager()">Sauti</button>
-      `;
-      list.appendChild(summaryCard);
-
-      if (!state.inbox.length) {
-        const empty = document.createElement("div");
-        empty.style.cssText = "text-align:center;color:#4f46e5;padding:20px;font-weight:600;";
-        empty.textContent = "Bado huna taarifa nyingine mpya.";
-        list.appendChild(empty);
-        return;
-      }
-
-      state.inbox.forEach((item) => {
-        const card = document.createElement("div");
-        card.className = "inbox-card";
-        card.innerHTML = `
-          <div class="inbox-left">
-            <span class="inbox-icon-box" style="background:${escHtml(item.bg || "#e0e7ff")};">${escHtml(item.icon || "🔔")}</span>
-            <div>
-              <div style="font-weight:700;font-size:14.5px;color:#1e1b4b;">${escHtml(item.title)}</div>
-              <div style="font-size:12.5px;color:#4b5563;margin-top:2px;">${escHtml(item.desc)}</div>
-            </div>
-          </div>
-          <button type="button" class="dm-btn" onclick="openDmSheet()">Chat</button>
-        `;
-        list.appendChild(card);
-      });
-    }
-
-    function clearInboxItems() {
-      state.inbox = [];
-      persistState();
-      renderInbox();
-      showToast("Taarifa zimefutwa.");
-    }
-
-    function openDmSheet() {
-      if (!needLogin("kutuma ujumbe")) return;
-      renderDmMessages();
-      document.getElementById("backdrop-dm")?.classList.add("open");
-      document.getElementById("dm-sheet")?.classList.add("open");
-    }
-
-    function closeDmSheet() {
-      document.getElementById("dm-sheet")?.classList.remove("open");
-      document.getElementById("backdrop-dm")?.classList.remove("open");
-    }
-
-    function renderDmMessages() {
-      const box = document.getElementById("dm-list");
-      if (!box) return;
-      box.textContent = "";
-      state.dms.forEach((m) => {
-        const b = document.createElement("div");
-        b.className = "msg-bubble" + (m.fromMe ? " me" : "");
-        b.textContent = m.text;
-        box.appendChild(b);
-      });
-    }
-
-    function sendDmMessage(e) {
-      e.preventDefault();
-      if (!needLogin("kutuma ujumbe")) return;
-      const inp = document.getElementById("dm-input");
-      const txt = inp?.value.trim();
-      if (!txt) return;
-      const check = checkTrustClient(txt);
-      if (!check.ok) {
-        showToast("TRUST AI imezuia: " + check.reasons[0]);
-        return;
-      }
-      state.dms.push({ fromMe: true, text: txt });
-      inp.value = "";
-      persistState();
-      renderDmMessages();
-    }
-
-    function exportAppBackup() {
-      try {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `jalia-tik-backup-${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("Backup ya data imepakuliwa.");
-      } catch {
-        showToast("Imeshindwa kupakua backup.");
-      }
-    }
-
-    function resetAllAppData() {
-      localStorage.removeItem(DB_KEY);
-      localStorage.removeItem(LEGACY_DB_KEY);
-      localStorage.removeItem(PHOTO_POSTS_KEY);
-      state = freshState();
-      persistState();
-      renderStoriesStrip();
-      renderFeed();
-      renderDiscover();
-      renderInbox();
-      renderProfile();
-      showToast("Data zote zimerejeshwa upya.");
-    }
-
-    function applyAvatarVisual(avatarEl, nameOrHandle) {
-      if (!avatarEl) return;
-      if (state.profile.avatarDataUrl) {
-        avatarEl.innerHTML = `<img src="${escHtml(state.profile.avatarDataUrl)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
-      } else {
-        avatarEl.textContent = ((nameOrHandle || "T").trim()[0] || "T").toUpperCase();
-      }
-    }
-
-    function renderProfile() {
-      const guest = document.getElementById("guest-view");
-      const logged = document.getElementById("logged-view");
-      const authTxt = document.getElementById("drawer-auth-txt");
-      if (authTxt) authTxt.textContent = state.isLoggedIn ? "Log out" : "Log in";
-
-      if (!state.isLoggedIn) {
-        if (guest) guest.style.display = "flex";
-        if (logged) logged.style.display = "none";
-        return;
-      }
-
-      if (guest) guest.style.display = "none";
-      if (logged) logged.style.display = "flex";
-      document.getElementById("ui-p-name").textContent = state.profile.name;
-      document.getElementById("ui-p-handle").textContent = state.profile.handle;
-      document.getElementById("ui-p-bio").textContent = state.profile.bio;
-      document.getElementById("ui-p-following").textContent = String(state.profile.following);
-      document.getElementById("ui-p-followers").textContent = String(state.profile.followers);
-      document.getElementById("ui-p-likes").textContent = Number(state.profile.likes || 0).toLocaleString();
-      document.getElementById("ui-p-snd-cnt").textContent = String(state.sounds.length);
-      applyAvatarVisual(document.getElementById("ui-p-avatar"), state.profile.name);
-      renderProfileGrid();
-    }
-
-    function setPTab(tab) {
-      state.profileTab = tab;
-      document.querySelectorAll(".p-tab").forEach((t) => t.classList.remove("active"));
-      if (tab === "videos") document.getElementById("tab-v")?.classList.add("active");
-      if (tab === "saved") document.getElementById("tab-s")?.classList.add("active");
-      if (tab === "liked") document.getElementById("tab-l")?.classList.add("active");
-      renderProfileGrid();
-    }
-
-    function renderProfileGrid() {
-      const grid = document.getElementById("profile-grid");
-      const empty = document.getElementById("profile-empty");
-      if (!grid || !empty) return;
-      grid.textContent = "";
-
-      let list = [];
-      if (state.profileTab === "videos") list = state.videos.filter((v) => v.handle === state.profile.handle || v.pinned);
-      else if (state.profileTab === "saved") list = state.videos.filter((v) => state.savedIds.includes(v.id));
-      else if (state.profileTab === "liked") list = state.videos.filter((v) => state.likedIds.includes(v.id));
-
-      if (!list.length) {
-        empty.style.display = "block";
-      } else {
-        empty.style.display = "none";
-        list.forEach((v) => {
-          const tile = makeGridTile(v);
-          if (v.handle === state.profile.handle && !v.pinned) {
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.textContent = "✕";
-            delBtn.title = "Futa video";
-            delBtn.style.cssText = "position:absolute;top:6px;right:6px;z-index:3;width:24px;height:24px;border-radius:50%;border:none;background:rgba(185,28,28,0.9);color:#fff;font-size:12px;font-weight:800;cursor:pointer;";
-            delBtn.onclick = (e) => { e.stopPropagation(); deleteVideoById(v.id); };
-            tile.appendChild(delBtn);
-          }
-          grid.appendChild(tile);
-        });
-      }
-    }
-
-    function openMenu() {
-      document.getElementById("drawer-heading").textContent = "Menu";
-      document.getElementById("drawer-home-list").style.display = "block";
-      document.getElementById("drawer-settings-list").style.display = "none";
-      document.getElementById("backdrop-main")?.classList.add("open");
-      document.getElementById("menu-drawer")?.classList.add("open");
-    }
-
-    function openSettingsList() {
-      document.getElementById("drawer-heading").textContent = "Settings and privacy";
-      document.getElementById("drawer-home-list").style.display = "none";
-      document.getElementById("drawer-settings-list").style.display = "block";
-    }
-
-    function closeMenu() {
-      document.getElementById("menu-drawer")?.classList.remove("open");
-      document.getElementById("backdrop-main")?.classList.remove("open");
-    }
-
-    function toggleAuthFromDrawer() {
-      closeMenu();
-      if (state.isLoggedIn) {
-        state.isLoggedIn = false;
-        persistState();
-        renderProfile();
-        renderFeed();
-        showToast("Umetoka kwenye akaunti.");
-      } else {
-        openAuth("login");
-      }
-    }
-
-    function openAuth(mode) {
-      state.authMode = mode === "register" ? "register" : "login";
-      const reg = state.authMode === "register";
-      document.getElementById("auth-heading").textContent = reg ? "Jisajili JALIA TIK" : "Log in to JALIA TIK";
-      document.getElementById("login-form").style.display = reg ? "none" : "flex";
-      document.getElementById("reg-form").style.display = reg ? "flex" : "none";
-      document.getElementById("auth-mode-toggle").textContent = reg ? "Una akaunti? Log in" : "Huna akaunti? Jisajili";
-      document.getElementById("l-err").textContent = "";
-      document.getElementById("r-err").textContent = "";
-      document.getElementById("auth-modal")?.classList.add("open");
-    }
-
-    function closeAuth() {
-      document.getElementById("auth-modal")?.classList.remove("open");
-    }
-
-    function flipAuthMode() {
-      openAuth(state.authMode === "login" ? "register" : "login");
-    }
-
-    function doLogin(e) {
-      e.preventDefault();
-      const u = document.getElementById("l-user")?.value.trim();
-      const p = document.getElementById("l-pass")?.value || "";
-      if (!u || p.length < 4) {
-        document.getElementById("l-err").textContent = "Weka taarifa sahihi za kuingia.";
-        return;
-      }
-      state.isLoggedIn = true;
-      state.profile.handle = "@" + u.replace(/^@+/, "");
-      persistState();
-      closeAuth();
-      renderProfile();
-      renderFeed();
-      showToast(`Karibu ${state.profile.handle}`);
-    }
-
-    function doRegister(e) {
-      e.preventDefault();
-      const name = document.getElementById("r-name")?.value.trim();
-      const handle = document.getElementById("r-handle")?.value.trim().replace(/^@+/, "");
-      const pass = document.getElementById("r-pass")?.value || "";
-      if (!name || !handle || pass.length < 6) {
-        document.getElementById("r-err").textContent = "Jaza taarifa zote na nenosiri la angalau herufi 6.";
-        return;
-      }
-      state.isLoggedIn = true;
-      state.profile.name = name;
-      state.profile.handle = "@" + handle;
-      persistState();
-      closeAuth();
-      renderProfile();
-      renderFeed();
-      showToast("Akaunti imefunguliwa!");
-    }
-
-    function ensureAvatarPickerInEditModal() {
-      const box = document.querySelector("#edit-modal .modal-box");
-      const saveBtn = document.querySelector("#edit-modal .btn-coral");
-      if (!box || !saveBtn || document.getElementById("ed-avatar-file")) return;
-
-      const lbl = document.createElement("label");
-      lbl.htmlFor = "ed-avatar-file";
-      lbl.style.cssText = "border:1.5px dashed #7c3aed;background:#f5f3ff;color:#4c1d95;padding:9px;border-radius:8px;text-align:center;font-weight:700;font-size:12.5px;cursor:pointer;";
-      lbl.textContent = "🖼️ Chagua Picha ya Wasifu (Avatar)";
-
-      const inp = document.createElement("input");
-      inp.type = "file";
-      inp.id = "ed-avatar-file";
-      inp.accept = "image/*";
-      inp.style.display = "none";
-      inp.onchange = (e) => {
-        const file = e.target?.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.profile.avatarDataUrl = typeof reader.result === "string" ? reader.result : "";
-          showToast("Picha ya wasifu imechaguliwa.");
-        };
-        reader.readAsDataURL(file);
-        e.target.value = "";
-      };
-
-      box.insertBefore(lbl, saveBtn);
-      box.insertBefore(inp, saveBtn);
-    }
-
-    function openEditProfile() {
-      if (!needLogin("kuhariri wasifu")) return;
-      ensureAvatarPickerInEditModal();
-      document.getElementById("ed-name").value = state.profile.name;
-      document.getElementById("ed-handle").value = state.profile.handle.replace(/^@+/, "");
-      document.getElementById("ed-bio").value = state.profile.bio;
-      document.getElementById("edit-modal")?.classList.add("open");
-    }
-
-    function closeEditProfile() {
-      document.getElementById("edit-modal")?.classList.remove("open");
-    }
-
-    function saveProfile() {
-      const n = document.getElementById("ed-name")?.value.trim();
-      const h = document.getElementById("ed-handle")?.value.trim().replace(/^@+/, "");
-      const b = document.getElementById("ed-bio")?.value.trim();
-      if (n) state.profile.name = n;
-      if (h) state.profile.handle = "@" + h;
-      if (b !== undefined) state.profile.bio = b;
-      persistState();
-      closeEditProfile();
-      renderProfile();
-      renderFeed();
-      showToast("Wasifu umehifadhiwa.");
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      syncSoundLabels();
-      renderStoriesStrip();
-      renderFeed();
-      renderDiscover();
-      renderSavedPhotos("photo-posts-list");
-      renderInbox();
-      renderProfile();
-    });
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
